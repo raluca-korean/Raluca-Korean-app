@@ -373,6 +373,7 @@ html[data-mode="day"] .sm-picker-item-ko { color: #20264A; }
 </div>
 
 <script src="./js/core/storage.js"></script>
+<script src="./js/core/intonation.js"></script>
 <script src="./js/core/streak.js"></script>
 <script src="./js/core/lang-picker.js"></script>
 <script src="./js/core/audio.js"></script>
@@ -986,17 +987,18 @@ function showResult() {
   const end = cur('ending');
   const verbTr = end.tense ? verbTranslation(verb, subj.ko, end.tense, lang) : `${end[lang]} (${verb[lang]})`;
 
+  const verbArrow = window.RKIntonation ? RKIntonation.arrowHTML(verbConj) : '';
   const chips = [
     { ko: subj.ko,  ptcl: topicP(subj.ko),  color:'#f472b6', lbl:'주어',   tr: subj[lang]  },
     { ko: time.ko,  ptcl: '',               color:'#fbbf24', lbl:'시간',   tr: time[lang]  },
     { ko: loc.ko,   ptcl: '에서',           color:'#38bdf8', lbl:'장소',   tr: loc[lang]   },
     { ko: obj.ko,   ptcl: objectP(obj.ko),  color:'#4ade80', lbl:'목적어', tr: obj[lang]   },
-    { ko: verbConj, ptcl: '',               color:'#a78bfa', lbl:'동사 + 어미', tr: verbTr },
+    { ko: verbConj, ptcl: '',               color:'#a78bfa', lbl:'동사 + 어미', tr: verbTr, arrow: verbArrow },
   ];
 
   document.getElementById('smSentence').innerHTML = chips.map(c => `
     <span class="sm-chip">
-      <span class="sm-chip-ko" style="color:${c.color}">${c.ko}<span class="sm-chip-ptcl">${c.ptcl}</span></span>
+      <span class="sm-chip-ko" style="color:${c.color}">${c.ko}<span class="sm-chip-ptcl">${c.ptcl}</span>${c.arrow || ''}</span>
       <span class="sm-chip-lbl" style="color:${c.color}">${c.lbl}</span>
       <span class="sm-chip-tr">${c.tr}</span>
     </span>`).join('');

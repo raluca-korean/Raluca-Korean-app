@@ -525,13 +525,13 @@
       '<div class="sr-label">' + escapeHtml(t.prompt) + '</div>' +
       '<div class="sr-tr">' + escapeHtml(s.tr || t.noTr) + '</div>' +
       (srShown
-        ? '<div class="sr-ko">' + escapeHtml(s.ko) + ' <button type="button" class="roundIconBtn sr-play" data-sr="play" aria-label="▶">🔊</button></div>' +
+        ? '<div class="sr-ko">' + (window.RKIntonation ? RKIntonation.mark(s.ko) : escapeHtml(s.ko)) + ' <button type="button" class="roundIconBtn sr-play" data-sr="play" aria-label="▶">🔊</button></div>' +
           '<div class="sr-actions">' +
             '<button type="button" class="btn-secondary sr-btn" data-sr="1">' + escapeHtml(t.hard) + '</button>' +
             '<button type="button" class="btn-secondary sr-btn" data-sr="4">' + escapeHtml(t.good) + '</button>' +
             '<button type="button" class="btn-primary sr-btn" data-sr="5">' + escapeHtml(t.easy) + '</button>' +
           '</div>'
-        : (!s.tr ? '<div class="sr-ko">' + escapeHtml(s.ko) + '</div>' : '') +
+        : (!s.tr ? '<div class="sr-ko">' + (window.RKIntonation ? RKIntonation.mark(s.ko) : escapeHtml(s.ko)) + '</div>' : '') +
           '<div class="sr-actions"><button type="button" class="btn-primary sr-btn" data-sr="show">' + escapeHtml(t.show) + '</button></div>');
   }
   function rateSentence(q){
@@ -581,7 +581,7 @@
     list.innerHTML = savedSentences.map(function(s, i){
       return '<div class="savedItem">' +
         '<div class="savedItemText">' +
-          '<div class="savedItemKo">' + escapeHtml(s.ko) + '</div>' +
+          '<div class="savedItemKo">' + (window.RKIntonation ? RKIntonation.mark(s.ko) : escapeHtml(s.ko)) + '</div>' +
           (s.tr ? '<div class="savedItemTr">' + escapeHtml(s.tr) + '</div>' : '') +
         '</div>' +
         '<button class="savedItemAct roundIconBtn" type="button" data-caiet-idx="' + i + '" title="' + escapeHtml(srT().caiet) + '" aria-label="' + escapeHtml(srT().caiet) + '">✍️</button>' +
@@ -714,7 +714,7 @@
         resultEl.innerHTML =
           currentUI().quizWrong +
           '<div class="quizAnswerLine">' + currentUI().quizAnswer +
-          ' <strong>' + escapeHtml(target) + '</strong></div>';
+          ' <strong>' + (window.RKIntonation ? RKIntonation.mark(target) : escapeHtml(target)) + '</strong></div>';
         resultEl.className = 'quizResultEl visible wrong';
       }
     }

@@ -973,7 +973,8 @@ function renderAnswerOptions(options){
     el.className = "answer";
     const isKorean = /[가-힣]/.test(option);
     if(isKorean){
-      el.innerHTML = GrammarColor.colorize(option);
+      el.innerHTML = GrammarColor.colorize(option) +
+        (window.RKIntonation ? RKIntonation.arrowHTML(option) : "");
     } else {
       el.textContent = option;
     }
@@ -1156,7 +1157,8 @@ function render(){
   }
 
   if(/[가-힣]/.test(questionText)){
-    questionEl.innerHTML = GrammarColor.colorize(questionText);
+    questionEl.innerHTML = GrammarColor.colorize(questionText) +
+      (window.RKIntonation ? RKIntonation.arrowHTML(questionText) : "");
   } else {
     questionEl.textContent = questionText;
   }

@@ -139,6 +139,7 @@
 </div>
 
 <script src="./js/core/storage.js"></script>
+<script src="./js/core/intonation.js"></script>
 <script src="./js/core/gamification.js"></script>
 <script src="./js/core/streak.js"></script>
 <script src="./js/core/lang-picker.js"></script>
@@ -412,12 +413,16 @@
       if (item.kind === 'listen') {
         html += '<div class="tt-play" role="button" tabindex="0" id="playBtn"></div>';
       } else {
-        html += '<div class="tt-passage">' + item.passage.map(function (x, i) { return i === item.mark ? '<mark>' + esc(x) + '</mark>' : esc(x); }).join(' ') + '</div>';
+        html += '<div class="tt-passage">' + item.passage.map(function (x, i) {
+          var xHtml = window.RKIntonation ? RKIntonation.mark(x) : esc(x);
+          return i === item.mark ? '<mark>' + xHtml + '</mark>' : xHtml;
+        }).join(' ') + '</div>';
       }
       html += '<div class="tt-q">' + esc(item.q) + '</div>';
       html += item.options.map(function (o, i) {
+        var oHtml = item.koOpts && window.RKIntonation ? RKIntonation.mark(o) : esc(o);
         return '<div class="tt-opt' + (item.koOpts ? ' ko' : '') + (s.answers[run.qi] === i ? ' sel' : '') + '" role="button" tabindex="0" data-i="' + i + '">' +
-          '<span class="n">' + '①②③④⑤'[i] + '</span><span>' + esc(o) + '</span></div>';
+          '<span class="n">' + '①②③④⑤'[i] + '</span><span>' + oHtml + '</span></div>';
       }).join('');
     }
     html += '<div class="tt-nav">' +
@@ -533,8 +538,8 @@
     $('reviewCard').innerHTML = '<h2>' + esc(t('review')) + '</h2>' + writeHtml +
       (wrong.length ? wrong.map(function (w) {
         var q = w.q;
-        var head = q.kind === 'listen' ? '🔊 <span class="ko">' + esc(q.ko) + '</span>' + (q.tr ? '<br><span class="tt-muted">' + esc(q.tr) + '</span>' : '')
-                 : '<span class="ko">' + esc(q.mark >= 0 ? q.passage[q.mark] : q.passage.join(' ')) + '</span>';
+        var head = q.kind === 'listen' ? '🔊 <span class="ko">' + (window.RKIntonation ? RKIntonation.mark(q.ko) : esc(q.ko)) + '</span>' + (q.tr ? '<br><span class="tt-muted">' + esc(q.tr) + '</span>' : '')
+                 : '<span class="ko">' + (window.RKIntonation ? RKIntonation.mark(q.mark >= 0 ? q.passage[q.mark] : q.passage.join(' ')) : esc(q.mark >= 0 ? q.passage[q.mark] : q.passage.join(' '))) + '</span>';
         return '<div class="tt-review-item">' + head + '<br><b>' + esc(q.q) + '</b><br>' +
           '<span class="tt-bad">' + esc(t('yours')) + '</span> ' + esc(w.a === null ? t('none') : q.options[w.a]) + '<br>' +
           '<span class="tt-ok">' + esc(t('right')) + '</span> ' + esc(q.options[q.correct]) + '</div>';

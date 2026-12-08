@@ -8,7 +8,7 @@
 // Self-injects its own small stylesheet so any page can just include
 // this file and call RKIntonation.mark()/.contourFor().
 //
-// Exposes window.RKIntonation = { mark, contourFor }
+// Exposes window.RKIntonation = { mark, arrowHTML, contourFor }
 (function (global) {
   'use strict';
 
@@ -42,18 +42,26 @@
     return ('' + s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  // Returns just the trailing arrow span's HTML (or '' if no contour
+  // applies) — for callers that already build/escape the sentence's own
+  // HTML elsewhere (e.g. GrammarColor.colorize output) and only need to
+  // append the mark, without re-escaping or duplicating that HTML.
+  function arrowHTML(text) {
+    var contour = contourFor(text);
+    if (!contour) return '';
+    injectStyle();
+    var cls = contour === 'rising' ? 'rk-intonation-rise' : 'rk-intonation-fall';
+    var arrow = contour === 'rising' ? '↗' : '↘';
+    return '<span class="rk-intonation ' + cls + '" aria-hidden="true">' + arrow + '</span>';
+  }
+
   // Returns escaped HTML for `text` with a trailing contour arrow span
   // appended when one applies; otherwise just the escaped text.
   function mark(text) {
     if (!text) return '';
-    injectStyle();
-    var contour = contourFor(text);
-    if (!contour) return esc(text);
-    var cls = contour === 'rising' ? 'rk-intonation-rise' : 'rk-intonation-fall';
-    var arrow = contour === 'rising' ? '↗' : '↘';
-    return esc(text) + '<span class="rk-intonation ' + cls + '" aria-hidden="true">' + arrow + '</span>';
+    return esc(text) + arrowHTML(text);
   }
 
   injectStyle();
-  global.RKIntonation = { mark: mark, contourFor: contourFor };
+  global.RKIntonation = { mark: mark, arrowHTML: arrowHTML, contourFor: contourFor };
 })(window);

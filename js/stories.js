@@ -627,7 +627,7 @@
     wrap.innerHTML =
       '<div class="rf-quiz-head">' + esc(t('quizTitle')) + ' · ' + esc(t('quizQ', quiz.i + 1, n)) + '</div>' +
       '<div class="rf-quiz-prompt">' + esc(prompt) + '</div>' +
-      (q.kind === 0 ? '<div class="rf-quiz-ko">' + esc(q.line.ko) + '</div>' : '') +
+      (q.kind === 0 ? '<div class="rf-quiz-ko">' + (window.RKIntonation ? RKIntonation.mark(q.line.ko) : esc(q.line.ko)) + '</div>' : '') +
       (q.kind !== 2 ? '<button type="button" class="rf-secondary-btn rf-quiz-play">🔊</button>' : '') +
       '<div class="rf-quiz-opts">' + q.options.map(function (o, k) {
         return '<button type="button" class="rf-fragment rf-quiz-opt" data-k="' + k + '">' + esc(o) + '</button>';
