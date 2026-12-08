@@ -475,7 +475,7 @@
           l.speaker, ' · ', charInfo[lang],
         '</div>',
         '<div class="rf-line-bubble">',
-          '<div class="rf-line-ko">', l.ko, '</div>',
+          '<div class="rf-line-ko">', (window.RKIntonation ? RKIntonation.mark(l.ko) : l.ko), '</div>',
           '<div class="rf-line-trans">', l[lang], '</div>',
         '</div>',
         '<button class="rf-line-tts" data-ko="', l.ko.replace(/"/g, '&quot;'), '">🔊</button>',
