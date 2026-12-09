@@ -187,6 +187,7 @@ function buildCard(item, onChecked, autoplay) {
       '<div class="l-reveal-ko">' + (window.RKIntonation ? RKIntonation.mark(item.ko) : item.ko) + '</div>',
       '<div class="l-reveal-rom">' + item.rom + '</div>',
       '<div class="l-reveal-tr">' + item.translation[LANG] + '</div>',
+      (item.hint ? '<div class="l-reveal-hint">💡 ' + item.hint[LANG] + '</div>' : ''),
     '</div>'
   ].join('');
 
