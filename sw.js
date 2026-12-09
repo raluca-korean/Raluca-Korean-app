@@ -1,4 +1,4 @@
-const CACHE = 'rk-v258';
+const CACHE = 'rk-v259';
 
 const STATIC = [
   './',
@@ -27,6 +27,7 @@ const STATIC = [
   './stories.html',
   './reading.html',
   './conversation.html',
+  './kaito.html',
   './composition.html',
   './topik-test.html',
   './mistakes.html',
@@ -119,7 +120,8 @@ const STATIC = [
   './data/numbers.json',
   './data/journal-prompts.json',
   './data/honorifics.json',
-  './data/basic-sentences.json'
+  './data/basic-sentences.json',
+  './data/kaito-lessons.json'
 ];
 
 /* ── Install: cache each file individually so one slow/missing file

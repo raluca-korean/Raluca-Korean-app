@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raluca Korean — Lecție cu Kaito</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="theme-color" content="#6C5CE7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./theme-anime.css">
+<style>
+.kt-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.kt-label{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--rk-muted-ui);margin:12px 0 6px}
+.kt-units{display:flex;gap:6px;flex-wrap:wrap}
+.kt-units .mode-btn{font:inherit;font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;cursor:pointer}
+.kt-units .mode-btn .done{margin-left:4px}
+.kt-modes .mode-btn{font:inherit;font-size:14px;font-weight:800;padding:10px 16px;border-radius:999px;cursor:pointer}
+.kt-set{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--rk-text-ui);margin-top:10px}
+.kt-set select{font:inherit;padding:4px 8px;border-radius:8px;border:1.5px solid var(--rk-stroke-b);background:var(--rk-card);color:var(--rk-text-ui)}
+.kt-set label{display:flex;gap:6px;align-items:center}
+
+.kt-progress{height:6px;border-radius:999px;background:var(--rk-stroke);overflow:hidden;margin:4px 0 14px}
+.kt-progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6C5CE7,#E96A9A);transition:width .3s}
+
+.kt-teacher{display:flex;gap:12px;align-items:flex-start}
+.kt-avatar{width:46px;height:46px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:24px;
+  background:linear-gradient(135deg,#6C5CE7,#E96A9A);color:#fff;box-shadow:0 4px 12px rgba(108,92,231,.3)}
+.kt-bubble{flex:1;min-width:0;background:var(--rk-bg-flat);border:1.5px solid var(--rk-stroke);border-radius:4px 16px 16px 16px;padding:12px 14px}
+.kt-tag{display:inline-block;font-size:11px;font-weight:900;letter-spacing:.05em;padding:3px 8px;border-radius:999px;margin-bottom:6px}
+.kt-tag.teach{background:rgba(233,106,154,.15);color:#C94C7E}
+.kt-tag.build{background:rgba(108,92,231,.14);color:#6C5CE7}
+.kt-tag.review{background:rgba(244,201,93,.25);color:#9A7418}
+.kt-tag.retry{background:rgba(217,92,92,.15);color:#B23F3F}
+.kt-say{font-size:15px;color:var(--rk-muted-ui);margin-bottom:2px}
+.kt-prompt{font-size:22px;font-weight:900;color:var(--rk-heading);line-height:1.3}
+.kt-nou{margin-top:8px;font-size:14px}
+.kt-nou b{font-family:'Noto Sans KR',sans-serif}
+.kt-badge-nou{display:inline-block;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;background:#E96A9A;color:#fff;margin-right:6px;vertical-align:middle}
+
+.kt-answer{margin-top:14px;padding:14px;border-radius:14px;border:1.5px dashed var(--rk-stroke-b)}
+.kt-ko{font-family:'Noto Sans KR',sans-serif;font-size:28px;font-weight:900;color:var(--rk-heading);line-height:1.35;word-break:keep-all}
+.kt-pr{font-size:17px;font-weight:700;color:#6C5CE7;margin-top:4px}
+body.dark-mode .kt-pr{color:#A99CFF}
+.kt-dict{font-size:13px;color:var(--rk-muted-ui);margin-top:4px}
+.kt-note{margin-top:10px;font-size:14px;line-height:1.5;color:var(--rk-text-ui);background:rgba(108,92,231,.07);border-radius:10px;padding:8px 10px}
+.kt-audio{display:flex;gap:8px;margin-top:10px}
+.kt-audio .audio-btn{font:inherit;font-size:15px;padding:8px 12px;border-radius:12px;cursor:pointer}
+
+.kt-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.kt-actions button{font:inherit;font-size:16px;padding:14px;border-radius:14px;cursor:pointer}
+.kt-actions .full{grid-column:1/-1}
+.kt-grades{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.kt-grades button{font:inherit;font-size:14px;font-weight:800;padding:12px 6px;border-radius:14px;cursor:pointer}
+.kt-grades button.suggest{outline:3px solid #6C5CE7;outline-offset:2px}
+
+.kt-heard{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.5}
+.kt-heard.ok{background:rgba(85,168,120,.14)}
+.kt-heard.near{background:rgba(244,201,93,.22)}
+.kt-heard.bad{background:rgba(217,92,92,.13)}
+.kt-heard .ko{font-family:'Noto Sans KR',sans-serif;font-size:18px;font-weight:700}
+.kt-heard mark{background:rgba(217,92,92,.3);color:inherit;border-radius:4px;padding:0 1px}
+.kt-heard ul{margin:6px 0 0 18px;padding:0}
+.kt-listening{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:#C94C7E}
+.kt-dot{width:10px;height:10px;border-radius:50%;background:#E96A9A;animation:ktPulse 1s infinite}
+@keyframes ktPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.4)}}
+
+.kt-car{text-align:center}
+.kt-car-status{font-size:14px;font-weight:800;color:var(--rk-muted-ui);min-height:20px;margin-bottom:8px}
+.kt-car-ro{font-size:26px;font-weight:900;color:var(--rk-heading);line-height:1.3;min-height:68px}
+.kt-car-ko{font-family:'Noto Sans KR',sans-serif;font-size:30px;font-weight:900;color:#6C5CE7;margin-top:8px;min-height:44px}
+body.dark-mode .kt-car-ko{color:#A99CFF}
+.kt-car-btns{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:18px}
+.kt-car-btns button{font:inherit;font-size:20px;padding:22px 10px;border-radius:18px;cursor:pointer}
+.kt-car-tip{font-size:13px;color:var(--rk-muted-ui);margin-top:12px;line-height:1.5}
+
+.kt-summary{text-align:center}
+.kt-summary .big{font-size:40px}
+.kt-sum-stats{display:flex;justify-content:center;gap:18px;margin:10px 0;font-size:15px;font-weight:800}
+
+.kt-vocab-tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.kt-vocab-tools .mode-btn{font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer}
+.kt-table{width:100%;border-collapse:collapse;font-size:14px}
+.kt-table th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--rk-muted-ui);padding:6px 4px;border-bottom:1.5px solid var(--rk-stroke-b)}
+.kt-table td{padding:8px 4px;border-bottom:1px solid var(--rk-stroke);vertical-align:middle;color:var(--rk-text-ui)}
+.kt-table td.k{font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:16px;white-space:nowrap}
+.kt-table td.p{color:#6C5CE7;font-weight:700}
+body.dark-mode .kt-table td.p{color:#A99CFF}
+.kt-table tr.weak td.k{color:#C94C7E}
+.kt-table .audio-btn{font:inherit;font-size:13px;padding:4px 8px;border-radius:10px;cursor:pointer}
+.kt-weak{display:inline-block;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;background:rgba(217,92,92,.15);color:#B23F3F;margin-left:4px}
+.kt-legend{font-size:13px;line-height:1.55;color:var(--rk-muted-ui)}
+.kt-legend summary{cursor:pointer;font-weight:800;color:var(--rk-text-ui)}
+.kt-hidden{display:none !important}
+@media (max-width:520px){
+  .kt-table .hide-sm{display:none}
+  .kt-prompt{font-size:20px}
+  .kt-ko{font-size:24px}
+}
+</style>
+<link rel="stylesheet" href="./rk-buttons.css">
+<link rel="stylesheet" href="./rk-motion.css">
+</head>
+<body class="theme-anime">
+<div class="app">
+
+<div class="card">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    <div>
+      <h1 id="pageTitle">🗣️ Lecție cu Kaito</h1>
+      <div class="sub" id="pageSubtitle">Spui în română, Kaito îți dă coreeana, tu repeți cu voce tare</div>
+    </div>
+    <div id="pageControls"></div>
+  </div>
+
+  <div class="kt-label" id="modeLabel">Mod</div>
+  <div class="kt-row kt-modes">
+    <button type="button" class="mode-btn" id="modeScreen">📖 Pe ecran</button>
+    <button type="button" class="mode-btn" id="modeCar">🚗 Mod mașină</button>
+  </div>
+
+  <div class="kt-label" id="unitLabel">Unitate</div>
+  <div class="kt-units" id="units"></div>
+
+  <div class="kt-set">
+    <label><span id="pauseLabel">Pauză pentru răspuns</span>
+      <select id="pauseSel"><option value="4">4 s</option><option value="6">6 s</option><option value="8">8 s</option><option value="10">10 s</option></select>
+    </label>
+    <label id="micWrap"><input type="checkbox" id="micChk"> <span id="micLabel">Kaito ascultă prin microfon</span></label>
+  </div>
+</div>
+
+<!-- Lecție pe ecran -->
+<div class="card" id="screenCard">
+  <div class="kt-progress"><i id="progBar"></i></div>
+  <div id="stage"></div>
+</div>
+
+<!-- Mod mașină -->
+<div class="card kt-car kt-hidden" id="carCard">
+  <div class="kt-progress"><i id="carProg"></i></div>
+  <div class="kt-car-status" id="carStatus"></div>
+  <div class="kt-car-ro" id="carRo"></div>
+  <div class="kt-car-ko" id="carKo"></div>
+  <div class="kt-car-btns">
+    <button type="button" class="btn-primary" id="carPlay">▶ Start</button>
+    <button type="button" class="btn-secondary" id="carNext">⏭</button>
+  </div>
+  <div class="kt-car-tip" id="carTip"></div>
+</div>
+
+<!-- Vocabular -->
+<div class="card">
+  <h2 id="vocabTitle" style="margin-top:0">📒 Vocabularul meu</h2>
+  <div class="kt-vocab-tools">
+    <button type="button" class="mode-btn" data-vf="all" id="vfAll">Toate</button>
+    <button type="button" class="mode-btn" data-vf="weak" id="vfWeak">De repetat</button>
+    <button type="button" class="mode-btn" data-vf="new" id="vfNew">Noi</button>
+  </div>
+  <div style="overflow-x:auto">
+    <table class="kt-table">
+      <thead><tr><th id="thDict">Dicționar</th><th id="thRo">Română</th><th class="hide-sm" id="thForm">Forma folosită</th><th id="thPr">Pronunție</th><th></th></tr></thead>
+      <tbody id="vocabBody"></tbody>
+    </table>
+  </div>
+  <details class="kt-legend" style="margin-top:12px">
+    <summary id="legendTitle">Cum citești pronunția</summary>
+    <p id="legendText"></p>
+  </details>
+</div>
+
+</div><!-- /app -->
+
+<script src="./js/core/storage.js"></script>
+<script src="./js/core/lang-picker.js"></script>
+<script src="./js/core/audio.js"></script>
+<script src="./js/core/gamification.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ─────────────────────────── Text ─────────────────────────── */
+const T = {
+  ro: {
+    title:'🗣️ Lecție cu Kaito', sub:'Spui în română, Kaito îți dă coreeana, tu repeți cu voce tare',
+    mode:'Mod', screen:'📖 Pe ecran', car:'🚗 Mod mașină', unit:'Unitate', pause:'Pauză pentru răspuns',
+    mic:'Kaito ascultă prin microfon', micNo:'(microfonul nu e disponibil în acest browser)',
+    review:'🔁 De repetat',
+    tagTeach:'NOU', tagBuild:'CONSTRUIEȘTE', tagReview:'RECAPITULARE', tagRetry:'ÎNCĂ O DATĂ',
+    sayTeach:'Spune după mine:', sayBuild:'Cum spui în coreeană?', sayReview:'Îți amintești?',
+    newWord:'cuvânt nou', speak:'🎤 Spune', repeat:'🎤 Repetă', show:'👁 Arată răspunsul', done:'✅ Am repetat',
+    knew:'✅ Am știut', near:'🟡 Aproape', didnt:'❌ Nu știam', next:'Mai departe →',
+    listening:'Te ascult…', heard:'Am auzit:', nothing:'N-am auzit nimic. Încearcă din nou sau arată răspunsul.',
+    vOk:'Corect! 👏', vNear:'Aproape!', vBad:'Nu încă.',
+    micErr:'Microfonul nu a pornit. Verifică permisiunea pentru microfon în setările browserului.',
+    dict:'dicționar', normal:'🔊', slow:'🐢',
+    sumTitle:'Unitate terminată!', sumOk:'știute', sumNear:'aproape', sumBad:'de repetat',
+    sumWeak:'Cuvinte de repetat:', nextUnit:'Unitatea următoare →', again:'Reia unitatea', doReview:'🔁 Repetă greșelile',
+    emptyReview:'Nimic de repetat acum — alege o unitate.',
+    carStart:'▶ Start', carPause:'⏸ Pauză', carResume:'▶ Continuă',
+    carTip:'Fără ecran: Kaito spune propoziția în română, îți lasă timp să răspunzi, apoi spune coreeana de două ori (normal și rar). Ecranul rămâne aprins cât timp rulează.',
+    cAsk:'Cum spui: ', cRepeat:'Repetă.', cNew:'Cuvânt nou: ', cOk:'Corect!', cNear:'Aproape. Ascultă:', cBad:'Ascultă:', cAgain:'Încă o dată.', cEnd:'Gata, am terminat unitatea. Bravo!',
+    carStatusListen:'🎤 Te ascult…', carStatusWait:'⏳ Rândul tău…', carStatusSay:'🔊 Kaito vorbește…', carStatusPaused:'⏸ Pe pauză',
+    reviewWordVerb:(ro)=>'„'+ro+'” — la prezent, politicos', reviewWordNoun:(ro)=>'„'+ro+'”',
+    vocab:'📒 Vocabularul meu', vAll:'Toate', vWeak:'De repetat', vNew:'Noi',
+    thDict:'Dicționar', thRo:'Română', thForm:'Forma folosită', thPr:'Pronunție', legend:'Cum citești pronunția',
+    weak:'de repetat', none:'Niciun cuvânt aici încă.',
+    hint:{
+      'ㅈ>ㅊ':'Ai pus suflu de aer: ㅈ e moale, fără aer (pune mâna în fața gurii — nu trebuie să simți aer).',
+      'ㅊ>ㅈ':'Aici trebuie suflu de aer: ㅊ (c\') e aspirat.',
+      'ㄷ>ㅌ':'ㄷ e moale, fără suflu de aer.', 'ㅌ>ㄷ':'ㅌ (t\') cere suflu de aer.',
+      'ㄱ>ㅋ':'ㄱ e moale, fără suflu de aer.', 'ㅋ>ㄱ':'ㅋ (k\') cere suflu de aer.',
+      'ㅂ>ㅍ':'ㅂ e moale, fără suflu de aer.', 'ㅍ>ㅂ':'ㅍ (p\') cere suflu de aer.',
+      'ㄷ>ㄴ':'Începe cu „d”, nu cu „n”.', 'ㄷ>ㅌ2':'',
+      'ㅓ>ㅗ':'ㅓ e un „o” deschis, cu gura relaxată, nu rotunjită.', 'ㅗ>ㅓ':'ㅗ e un „o” rotunjit, cu buzele strânse.',
+      'ㅗ>ㅜ':'E „o”, nu „u”.', 'ㅜ>ㅗ':'E „u”, nu „o”.', 'ㅡ>ㅜ':'ㅡ e „î”, cu buzele întinse.',
+      'ㅓ>ㅜ':'E „o” deschis, nu „u”.', 'ㅕ>ㅛ':'여 e „io” deschis.',
+      'ㄹ>ㄴ':'E „l/r”, nu „n”.', 'ㅅ>ㄹ':'E „s”, nu „l” (웃 = râde, 울 = plânge).', 'ㄹ>ㅅ':'E „l”, nu „s” (울 = plânge, 웃 = râde).',
+      'missing':'Ți-a scăpat o silabă: ', 'extra':'Ai spus o silabă în plus.'
+    }
+  },
+  en: {
+    title:'🗣️ Lesson with Kaito', sub:'You say it in Romanian, Kaito gives the Korean, you repeat it aloud',
+    mode:'Mode', screen:'📖 On screen', car:'🚗 Car mode', unit:'Unit', pause:'Time to answer',
+    mic:'Kaito listens through the mic', micNo:'(microphone not available in this browser)',
+    review:'🔁 To review',
+    tagTeach:'NEW', tagBuild:'BUILD IT', tagReview:'REVIEW', tagRetry:'ONE MORE TIME',
+    sayTeach:'Say it after me:', sayBuild:'How do you say it in Korean?', sayReview:'Do you remember?',
+    newWord:'new word', speak:'🎤 Speak', repeat:'🎤 Repeat', show:'👁 Show answer', done:'✅ I repeated it',
+    knew:'✅ Knew it', near:'🟡 Almost', didnt:'❌ Didn\'t know', next:'Next →',
+    listening:'Listening…', heard:'I heard:', nothing:'I didn\'t hear anything. Try again or show the answer.',
+    vOk:'Correct! 👏', vNear:'Almost!', vBad:'Not yet.',
+    micErr:'The microphone didn\'t start. Check the mic permission in your browser settings.',
+    dict:'dictionary', normal:'🔊', slow:'🐢',
+    sumTitle:'Unit complete!', sumOk:'known', sumNear:'almost', sumBad:'to review',
+    sumWeak:'Words to review:', nextUnit:'Next unit →', again:'Restart unit', doReview:'🔁 Review mistakes',
+    emptyReview:'Nothing to review right now — pick a unit.',
+    carStart:'▶ Start', carPause:'⏸ Pause', carResume:'▶ Resume',
+    carTip:'Eyes-free: Kaito says the sentence, gives you time to answer, then says the Korean twice (normal and slow). The screen stays on while it runs.',
+    cAsk:'How do you say: ', cRepeat:'Repeat.', cNew:'New word: ', cOk:'Correct!', cNear:'Almost. Listen:', cBad:'Listen:', cAgain:'Once more.', cEnd:'Done, unit finished. Well done!',
+    carStatusListen:'🎤 Listening…', carStatusWait:'⏳ Your turn…', carStatusSay:'🔊 Kaito is speaking…', carStatusPaused:'⏸ Paused',
+    reviewWordVerb:(ro)=>'“'+ro+'” — polite present', reviewWordNoun:(ro)=>'“'+ro+'”',
+    vocab:'📒 My vocabulary', vAll:'All', vWeak:'To review', vNew:'New',
+    thDict:'Dictionary', thRo:'Meaning', thForm:'Form used', thPr:'Pronunciation', legend:'How to read the pronunciation',
+    weak:'review', none:'No words here yet.',
+    hint:{
+      'ㅈ>ㅊ':'You added a puff of air: ㅈ is soft, unaspirated.', 'ㅊ>ㅈ':'This one needs a puff of air: ㅊ is aspirated.',
+      'ㄷ>ㅌ':'ㄷ is soft, no puff of air.', 'ㅌ>ㄷ':'ㅌ needs a puff of air.',
+      'ㄱ>ㅋ':'ㄱ is soft, no puff of air.', 'ㅋ>ㄱ':'ㅋ needs a puff of air.',
+      'ㅂ>ㅍ':'ㅂ is soft, no puff of air.', 'ㅍ>ㅂ':'ㅍ needs a puff of air.',
+      'ㄷ>ㄴ':'Start with “d”, not “n”.', 'ㄷ>ㅌ2':'',
+      'ㅓ>ㅗ':'ㅓ is an open, relaxed “o”, lips not rounded.', 'ㅗ>ㅓ':'ㅗ is a rounded “o”.',
+      'ㅗ>ㅜ':'It\'s “o”, not “u”.', 'ㅜ>ㅗ':'It\'s “u”, not “o”.', 'ㅡ>ㅜ':'ㅡ has spread lips, not rounded.',
+      'ㅓ>ㅜ':'Open “o”, not “u”.', 'ㅕ>ㅛ':'여 is an open “yo”.',
+      'ㄹ>ㄴ':'It\'s “l/r”, not “n”.', 'ㅅ>ㄹ':'It\'s “s”, not “l” (웃 = laugh, 울 = cry).', 'ㄹ>ㅅ':'It\'s “l”, not “s” (울 = cry, 웃 = laugh).',
+      'missing':'You skipped a syllable: ', 'extra':'You added an extra syllable.'
+    }
+  }
+};
+
+/* The words from the first lessons (before this page) count as already met. */
+const INITIAL_KNOWN = ['운전하다','먹다','마시다','읽다','자다','듣다','일어나다','웃다','도착하다','말하다','기다리다','배우다','감사하다','보내다','찾다','달리다','멈추다','열다','보다'];
+const KEY = 'RK_KAITO';
+
+let LANG = (window.RKLang ? RKLang.get() : (localStorage.getItem('RK_LANG') || 'ro')) === 'en' ? 'en' : 'ro';
+const t = () => T[LANG];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ─────────────────────────── State ─────────────────────────── */
+let DATA = null, VOCAB = {}, STEP_BY_KO = {};
+function loadStore(){
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e){}
+  s.weak = s.weak || {}; s.seen = s.seen || {}; s.missed = s.missed || []; s.done = s.done || {};
+  s.pos = s.pos || {}; s.mode = s.mode || 'screen'; s.pause = s.pause || 6;
+  if(typeof s.mic !== 'boolean') s.mic = true;
+  return s;
+}
+let S = loadStore();
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+
+/* weak score: hard words start at 3 until they've been practised */
+function weakOf(d){
+  if(S.weak[d] != null) return S.weak[d];
+  return VOCAB[d] && VOCAB[d].hard ? 3 : 0;
+}
+function bumpWords(words, grade){
+  (words || []).forEach(d => {
+    if(!VOCAB[d]) return;
+    const w = weakOf(d);
+    S.weak[d] = grade === 'ok' ? Math.max(0, w - 1) : grade === 'near' ? Math.min(6, w + 1) : Math.min(6, w + 2);
+    S.seen[d] = 1;
+  });
+}
+function isSeen(d){ return !!S.seen[d] || INITIAL_KNOWN.includes(d); }
+
+/* ─────────────────────────── Session scheduler ───────────────────────────
+   Unit steps in order; after every 2 steps a review item (weighted toward
+   weak/forgotten words); a missed sentence comes back 3 items later as
+   "build" (answer hidden), at most twice. */
+let SES = null;
+function unitById(id){ return DATA.units.find(u => u.id === id); }
+function startSession(unitId, fromStart){
+  let steps;
+  if(unitId === 'R'){
+    steps = S.missed.map(ko => STEP_BY_KO[ko]).filter(Boolean).map(s => Object.assign({}, s, {t:0}));
+  } else {
+    steps = unitById(unitId).steps;
+  }
+  const startAt = (!fromStart && unitId !== 'R' && S.pos[unitId] && S.pos[unitId] < steps.length) ? S.pos[unitId] : 0;
+  SES = { unitId, steps, idx:startAt, since:0, n:0, retries:[], reviews:0, lastReview:null, stats:{ok:0,near:0,bad:0}, total: steps.length + (unitId === 'R' ? 8 : 0), served: startAt };
+  S.unit = unitId; save();
+}
+function reviewPool(){
+  return DATA.vocab.filter(v => isSeen(v.d) || v.hard);
+}
+function pickReview(){
+  const pool = reviewPool().filter(v => v.d !== SES.lastReview);
+  if(!pool.length) return null;
+  const weights = pool.map(v => 1 + weakOf(v.d) * 3);
+  let r = Math.random() * weights.reduce((a,b)=>a+b, 0);
+  for(let i = 0; i < pool.length; i++){ r -= weights[i]; if(r <= 0) return pool[i]; }
+  return pool[pool.length - 1];
+}
+function nextItem(){
+  SES.n++;
+  const dueIdx = SES.retries.findIndex(r => r.at <= SES.n);
+  if(dueIdx >= 0){
+    const r = SES.retries.splice(dueIdx, 1)[0];
+    return { kind:'step', step:r.step, mode:'build', retry:r.count };
+  }
+  const isR = SES.unitId === 'R';
+  const wantReview = isR ? (SES.reviews < 8 && (SES.since >= 1 || SES.idx >= SES.steps.length)) : SES.since >= 2;
+  if(wantReview){
+    const v = pickReview();
+    if(v){ SES.since = 0; SES.reviews++; if(isR) SES.served++; SES.lastReview = v.d; return { kind:'word', v }; }
+  }
+  if(SES.idx < SES.steps.length){
+    const step = SES.steps[SES.idx++];
+    SES.since++;
+    SES.served++;
+    if(SES.unitId !== 'R'){ S.pos[SES.unitId] = SES.idx; save(); }
+    (step.w || []).forEach(d => { if(step.t) S.seen[d] = 1; });
+    return { kind:'step', step, mode: step.t ? 'teach' : 'build' };
+  }
+  if(SES.retries.length){
+    const r = SES.retries.shift();
+    return { kind:'step', step:r.step, mode:'build', retry:r.count };
+  }
+  return null;
+}
+function gradeItem(item, grade){
+  SES.stats[grade]++;
+  if(item.kind === 'word'){
+    bumpWords([item.v.d], grade);
+  } else {
+    bumpWords(item.step.w, grade);
+    const ko = item.step.ko;
+    if(grade === 'ok'){
+      if(item.mode === 'build') S.missed = S.missed.filter(k => k !== ko);
+    } else {
+      if(!S.missed.includes(ko)){ S.missed.unshift(ko); S.missed = S.missed.slice(0, 40); }
+      const count = (item.retry || 0) + 1;
+      if(count <= 2) SES.retries.push({ step:item.step, at:SES.n + 3, count });
+    }
+  }
+  if(grade === 'ok' && window.RKGamification && RKGamification.addXPBonus) RKGamification.addXPBonus(2);
+  save();
+}
+function finishUnit(){
+  if(SES.unitId !== 'R'){ S.done[SES.unitId] = true; S.pos[SES.unitId] = 0; }
+  save();
+}
+
+/* ─────────────────────────── Item → text ─────────────────────────── */
+function itemPrompt(item){
+  if(item.kind === 'word'){
+    const v = item.v, ro = LANG === 'en' ? v.en : v.ro;
+    return /다$/.test(v.d) ? t().reviewWordVerb(ro) : t().reviewWordNoun(ro);
+  }
+  return LANG === 'en' ? item.step.en : item.step.ro;
+}
+function itemSpokenPrompt(item){
+  if(item.kind === 'word'){ const v = item.v; return LANG === 'en' ? v.en : v.ro; }
+  return LANG === 'en' ? item.step.en : item.step.ro;
+}
+function itemKo(item){ return item.kind === 'word' ? item.v.f : item.step.ko; }
+function itemTargets(item){ return item.kind === 'word' ? [item.v.f, item.v.d] : [item.step.ko]; }
+function itemPr(item){ return item.kind === 'word' ? item.v.pr : item.step.pr; }
+
+/* ─────────────────────────── Speech: Korean, Romanian ─────────────────────────── */
+function estimate(text, rate){ return (String(text).length * 170 + 1600) / (rate || 1); }
+function speakKo(text, slow){
+  return new Promise(res => {
+    if(!window.AudioEngine || !('speechSynthesis' in window)) return res();
+    let done = false; const fin = () => { if(!done){ done = true; clearTimeout(to); res(); } };
+    const to = setTimeout(fin, estimate(text, slow ? .7 : 1) + 1500);
+    AudioEngine.speak(text, { slow: !!slow, repeat: 1, onend: fin, onerror: fin });
+  });
+}
+function pickNativeVoice(lang){
+  if(AudioEngine && AudioEngine._isIOS && AudioEngine._isIOS()) return null;
+  const vs = speechSynthesis.getVoices().filter(v => (v.lang || '').toLowerCase().replace('_','-').startsWith(lang));
+  return vs[0] || null;
+}
+function speakNative(text){
+  return new Promise(res => {
+    if(!('speechSynthesis' in window) || !text) return res();
+    let done = false; const fin = () => { if(!done){ done = true; clearTimeout(to); res(); } };
+    const to = setTimeout(fin, estimate(text) + 1500);
+    try {
+      if(speechSynthesis.paused) speechSynthesis.resume();
+      if(speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = LANG === 'en' ? 'en-US' : 'ro-RO';
+      const v = pickNativeVoice(LANG === 'en' ? 'en' : 'ro');
+      if(v) u.voice = v;
+      u.rate = 1;
+      u.onend = fin; u.onerror = fin;
+      if(window.AudioEngine) AudioEngine._utterance = u;
+      speechSynthesis.speak(u);
+    } catch(e){ fin(); }
+  });
+}
+function stopSpeech(){ try { speechSynthesis.cancel(); } catch(e){} if(window.AudioEngine) AudioEngine._token++; }
+
+/* ─────────────────────────── Speech recognition ─────────────────────────── */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let currentRec = null;
+function listen(ms){
+  return new Promise(res => {
+    if(!SR) return res({ error:'unsupported' });
+    let rec; try { rec = new SR(); } catch(e){ return res({ error:'unsupported' }); }
+    currentRec = rec;
+    rec.lang = 'ko-KR'; rec.interimResults = false; rec.maxAlternatives = 5; rec.continuous = false;
+    let alts = [], err = null, done = false;
+    const fin = () => { if(done) return; done = true; clearTimeout(to); currentRec = null; res(err && !alts.length ? { error:err } : { alts }); };
+    const to = setTimeout(() => { try { rec.stop(); } catch(e){} setTimeout(fin, 700); }, ms);
+    rec.onresult = (e) => {
+      for(let i = 0; i < e.results.length; i++){
+        for(let j = 0; j < e.results[i].length; j++) alts.push(e.results[i][j].transcript);
+      }
+    };
+    rec.onerror = (e) => { err = e.error || 'error'; };
+    rec.onend = fin;
+    try { rec.start(); } catch(e){ err = 'start'; fin(); }
+  });
+}
+function stopListening(){ if(currentRec){ try { currentRec.abort(); } catch(e){} } }
+
+/* Hangul → jamo, for a fair similarity score */
+const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'.split('');
+const JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'.split('');
+const JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+function syllables(s){ return Array.from(String(s).replace(/[^가-힣]/g, '')); }
+function split(ch){
+  const c = ch.charCodeAt(0) - 0xAC00;
+  return [CHO[Math.floor(c / 588)], JUNG[Math.floor((c % 588) / 28)], JONG[c % 28]];
+}
+function jamo(s){ return syllables(s).flatMap(ch => split(ch).filter(Boolean)); }
+function lev(a, b){
+  const m = a.length, n = b.length; if(!m) return n; if(!n) return m;
+  let prev = Array.from({length:n+1}, (_, j) => j);
+  for(let i = 1; i <= m; i++){
+    const cur = [i];
+    for(let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+function similarity(heard, target){
+  const a = jamo(heard), b = jamo(target);
+  if(!b.length) return 0;
+  return 1 - lev(a, b) / Math.max(a.length, b.length);
+}
+function evaluate(alts, targets){
+  let best = { sim:-1, heard:'', target:targets[0] };
+  alts.forEach(h => targets.forEach(tg => { const s = similarity(h, tg); if(s > best.sim) best = { sim:s, heard:h, target:tg }; }));
+  best.verdict = best.sim >= 0.9 ? 'ok' : best.sim >= 0.7 ? 'near' : 'bad';
+  return best;
+}
+/* Syllable alignment (LCS) → which target syllables were missed + pronunciation hints */
+function diff(heard, target){
+  const a = syllables(heard), b = syllables(target), m = a.length, n = b.length;
+  const L = Array.from({length:m+1}, () => new Array(n+1).fill(0));
+  for(let i = m-1; i >= 0; i--) for(let j = n-1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i+1][j+1] + 1 : Math.max(L[i+1][j], L[i][j+1]);
+  const okT = new Array(n).fill(false), okH = new Array(m).fill(false);
+  let i = 0, j = 0;
+  while(i < m && j < n){ if(a[i] === b[j]){ okH[i] = okT[j] = true; i++; j++; } else if(L[i+1][j] >= L[i][j+1]) i++; else j++; }
+  const hints = new Set(), H = t().hint;
+  // pair unmatched heard/target syllables in order and compare jamo
+  const uh = a.map((c, k) => okH[k] ? null : c).filter(Boolean), ut = b.map((c, k) => okT[k] ? null : c).filter(Boolean);
+  for(let k = 0; k < Math.min(uh.length, ut.length); k++){
+    const x = split(uh[k]), y = split(ut[k]);
+    for(let p = 0; p < 3; p++){
+      if(x[p] !== y[p] && x[p] && y[p]){
+        const key = y[p] + '>' + x[p];
+        if(H[key]) hints.add(H[key]);
+      }
+    }
+    if(!x[2] && y[2] === 'ㄹ' && y[0] && ut[k+1] && split(ut[k+1])[0] === 'ㄹ') hints.add(LANG === 'en' ? 'Double ㄹ: hold the “l”.' : 'Dublu ㄹ: ține „l”-ul mai lung.');
+  }
+  if(ut.length > uh.length) hints.add(H.missing + ut.slice(uh.length).join(', '));
+  if(uh.length > ut.length && !ut.length) hints.add(H.extra);
+  const marked = b.map((c, k) => okT[k] ? esc(c) : '<mark>' + esc(c) + '</mark>').join('');
+  return { marked, hints:[...hints] };
+}
+
+/* ─────────────────────────── Screen mode ─────────────────────────── */
+let ITEM = null, revealed = false, micVerdict = null, busy = false;
+function progress(){
+  if(!SES) return 0;
+  return Math.min(100, Math.round(SES.served / Math.max(1, SES.total) * 100));
+}
+function renderStage(){
+  $('progBar').style.width = progress() + '%';
+  const st = $('stage');
+  if(!SES){ st.innerHTML = ''; return; }
+  if(!ITEM){ renderSummary(); return; }
+  const l = t(), item = ITEM;
+  const tag = item.kind === 'word' ? ['review', l.tagReview] : item.retry ? ['retry', l.tagRetry] : item.mode === 'teach' ? ['teach', l.tagTeach] : ['build', l.tagBuild];
+  const say = item.kind === 'word' ? l.sayReview : item.mode === 'teach' ? l.sayTeach : l.sayBuild;
+  const showAns = item.mode === 'teach' && item.kind === 'step' ? true : revealed;
+  let nou = '';
+  if(item.kind === 'step' && item.step.nou && item.mode === 'teach' && !item.retry){
+    nou = '<div class="kt-nou">' + item.step.nou.map(d => {
+      const v = VOCAB[d]; if(!v) return '';
+      return '<div><span class="kt-badge-nou">NOU</span><b>' + esc(v.d) + '</b> — ' + esc(LANG === 'en' ? v.en : v.ro) + ' · <i>' + esc(v.pr) + '</i></div>';
+    }).join('') + '</div>';
+  }
+  let ans = '';
+  if(showAns){
+    const note = item.kind === 'step' && item.step.note ? '<div class="kt-note">💡 ' + esc(item.step.note[LANG] || item.step.note.ro) + '</div>' : '';
+    const dict = item.kind === 'word' && item.v.f !== item.v.d ? '<div class="kt-dict">' + l.dict + ': ' + esc(item.v.d) + '</div>' : '';
+    ans = '<div class="kt-answer">' +
+      '<div class="kt-ko">' + esc(itemKo(item)) + '</div>' +
+      '<div class="kt-pr">' + esc(itemPr(item)) + '</div>' + dict + note +
+      '<div class="kt-audio"><button type="button" class="audio-btn" id="aNormal">' + l.normal + '</button><button type="button" class="audio-btn" id="aSlow">' + l.slow + '</button></div>' +
+    '</div>';
+  }
+  const canMic = !!SR && S.mic;
+  let actions = '';
+  if(item.mode === 'teach' && item.kind === 'step'){
+    actions = '<div class="kt-actions">' +
+      (canMic ? '<button type="button" class="btn-secondary" id="bMic">' + l.repeat + '</button>' : '') +
+      '<button type="button" class="btn-primary' + (canMic ? '' : ' full') + '" id="bDone">' + (micVerdict ? l.next : l.done) + '</button>' +
+    '</div>';
+  } else if(!revealed){
+    actions = '<div class="kt-actions">' +
+      (canMic ? '<button type="button" class="btn-primary" id="bMic">' + l.speak + '</button>' : '') +
+      '<button type="button" class="btn-secondary' + (canMic ? '' : ' full') + '" id="bShow">' + l.show + '</button>' +
+    '</div>';
+  } else {
+    actions = (canMic ? '<div class="kt-actions"><button type="button" class="btn-secondary full" id="bMic">' + l.repeat + '</button></div>' : '') +
+      '<div class="kt-grades">' +
+        '<button type="button" class="btn-secondary' + (micVerdict === 'ok' ? ' suggest' : '') + '" data-g="ok">' + l.knew + '</button>' +
+        '<button type="button" class="btn-secondary' + (micVerdict === 'near' ? ' suggest' : '') + '" data-g="near">' + l.near + '</button>' +
+        '<button type="button" class="btn-secondary' + (micVerdict === 'bad' ? ' suggest' : '') + '" data-g="bad">' + l.didnt + '</button>' +
+      '</div>';
+  }
+  st.innerHTML =
+    '<div class="kt-teacher"><div class="kt-avatar">🧑‍🏫</div><div class="kt-bubble">' +
+      '<span class="kt-tag ' + tag[0] + '">' + tag[1] + '</span>' +
+      '<div class="kt-say">' + say + '</div>' +
+      '<div class="kt-prompt">' + esc(itemPrompt(item)) + '</div>' + nou +
+    '</div></div>' + ans +
+    '<div id="heard"></div>' + actions;
+  bindStage();
+  if(lastHeardHtml) $('heard').innerHTML = lastHeardHtml;
+}
+let lastHeardHtml = '';
+function bindStage(){
+  const ko = ITEM ? itemKo(ITEM) : '';
+  const on = (id, fn) => { const el = $(id); if(el) el.onclick = fn; };
+  on('aNormal', () => speakKo(ko, false));
+  on('aSlow', () => speakKo(ko, true));
+  on('bShow', () => { revealed = true; renderStage(); speakKo(ko, false); });
+  on('bDone', () => { gradeItem(ITEM, micVerdict || 'ok'); advance(); });
+  on('bMic', micCheck);
+  document.querySelectorAll('.kt-grades [data-g]').forEach(b => b.onclick = () => { gradeItem(ITEM, b.dataset.g); advance(); });
+}
+async function micCheck(){
+  if(busy) return; busy = true;
+  stopSpeech();
+  $('heard').innerHTML = '<div class="kt-heard"><span class="kt-listening"><span class="kt-dot"></span>' + t().listening + '</span></div>';
+  const forItem = ITEM;
+  const r = await listen(Math.max(5000, S.pause * 1000));
+  busy = false;
+  if(ITEM !== forItem || S.mode !== 'screen') return;
+  if(r.error){
+    lastHeardHtml = '<div class="kt-heard bad">' + (r.error === 'no-speech' ? t().nothing : t().micErr) + '</div>';
+    $('heard').innerHTML = lastHeardHtml; return;
+  }
+  if(!r.alts.length){ lastHeardHtml = '<div class="kt-heard bad">' + t().nothing + '</div>'; $('heard').innerHTML = lastHeardHtml; return; }
+  const ev = evaluate(r.alts, itemTargets(ITEM));
+  const df = diff(ev.heard, ev.target);
+  micVerdict = ev.verdict;
+  const vtxt = ev.verdict === 'ok' ? t().vOk : ev.verdict === 'near' ? t().vNear : t().vBad;
+  lastHeardHtml = '<div class="kt-heard ' + ev.verdict + '"><b>' + vtxt + '</b> ' + t().heard + ' <span class="ko">' + esc(ev.heard) + '</span>' +
+    (ev.verdict !== 'ok' ? '<div class="ko" style="margin-top:4px">' + df.marked + '</div>' : '') +
+    (df.hints.length && ev.verdict !== 'ok' ? '<ul>' + df.hints.map(h => '<li>' + esc(h) + '</li>').join('') + '</ul>' : '') +
+  '</div>';
+  revealed = true;
+  renderStage();
+  if(ev.verdict !== 'ok') speakKo(itemKo(ITEM), true);
+}
+function advance(){
+  ITEM = nextItem(); revealed = false; micVerdict = null; lastHeardHtml = '';
+  if(!ITEM) finishUnit();
+  renderStage(); renderUnits(); renderVocab();
+  if(ITEM && ITEM.kind === 'step' && ITEM.mode === 'teach') speakKo(ITEM.step.ko, false);
+}
+function renderSummary(){
+  const l = t(), st = SES.stats;
+  const weak = DATA.vocab.filter(v => weakOf(v.d) >= 2).sort((a,b) => weakOf(b.d) - weakOf(a.d)).slice(0, 8);
+  const order = DATA.units.map(u => u.id), i = order.indexOf(SES.unitId), nextId = i >= 0 && i < order.length - 1 ? order[i+1] : null;
+  $('stage').innerHTML = '<div class="kt-summary">' +
+    '<div class="big">🎉</div><h2>' + l.sumTitle + '</h2>' +
+    '<div class="kt-sum-stats"><span>✅ ' + st.ok + ' ' + l.sumOk + '</span><span>🟡 ' + st.near + ' ' + l.sumNear + '</span><span>❌ ' + st.bad + ' ' + l.sumBad + '</span></div>' +
+    (weak.length ? '<p>' + l.sumWeak + ' ' + weak.map(v => '<b style="font-family:Noto Sans KR,sans-serif">' + esc(v.d) + '</b>').join(', ') + '</p>' : '') +
+    '<div class="kt-actions">' +
+      (nextId ? '<button type="button" class="btn-primary full" id="sNext">' + l.nextUnit + '</button>' : '') +
+      (S.missed.length ? '<button type="button" class="btn-secondary" id="sReview">' + l.doReview + '</button>' : '') +
+      '<button type="button" class="btn-secondary' + (S.missed.length ? '' : ' full') + '" id="sAgain">' + l.again + '</button>' +
+    '</div></div>';
+  const on = (id, fn) => { const el = $(id); if(el) el.onclick = fn; };
+  on('sNext', () => chooseUnit(nextId, true));
+  on('sReview', () => chooseUnit('R', true));
+  on('sAgain', () => chooseUnit(SES.unitId, true));
+}
+
+/* ─────────────────────────── Car mode ─────────────────────────── */
+let CAR = { running:false, token:0, item:null, wake:null };
+function carUI(status, ro, ko){
+  if(status != null) $('carStatus').textContent = status;
+  if(ro != null) $('carRo').textContent = ro;
+  if(ko != null) $('carKo').textContent = ko;
+  $('carProg').style.width = progress() + '%';
+  $('carPlay').textContent = CAR.running ? t().carPause : (CAR.item ? t().carResume : t().carStart);
+}
+async function wakeOn(){ try { if('wakeLock' in navigator && !CAR.wake) CAR.wake = await navigator.wakeLock.request('screen'); } catch(e){} }
+function wakeOff(){ try { if(CAR.wake){ CAR.wake.release(); CAR.wake = null; } } catch(e){} }
+document.addEventListener('visibilitychange', () => { if(!document.hidden && CAR.running) wakeOn(); });
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+async function carRun(){
+  const my = ++CAR.token;
+  const alive = () => CAR.running && my === CAR.token;
+  wakeOn();
+  while(alive()){
+    if(!CAR.item){
+      CAR.item = nextItem();
+      if(!CAR.item){
+        finishUnit(); carUI('🎉', '', '');
+        await speakNative(t().cEnd);
+        CAR.running = false; wakeOff(); carUI(); renderUnits(); return;
+      }
+    }
+    const item = CAR.item, l = t(), ko = itemKo(item), prompt = itemSpokenPrompt(item);
+    const teach = item.kind === 'step' && item.mode === 'teach';
+    carUI(l.carStatusSay, prompt, teach ? ko : '');
+
+    if(teach && item.step.nou && !item.retry){
+      for(const d of item.step.nou){
+        const v = VOCAB[d]; if(!v || !alive()) continue;
+        carUI(null, null, v.d);
+        await speakNative(l.cNew + (LANG === 'en' ? v.en : v.ro)); if(!alive()) return;
+        await speakKo(v.d, false); if(!alive()) return;
+        await sleep(400);
+      }
+      carUI(null, null, ko);
+    }
+
+    await speakNative(l.cAsk + prompt); if(!alive()) return;
+    if(teach){
+      await speakKo(ko, false); if(!alive()) return;
+      await sleep(350);
+      await speakKo(ko, true); if(!alive()) return;
+      await speakNative(l.cRepeat); if(!alive()) return;
+    }
+
+    // her turn
+    let verdict = null;
+    if(SR && S.mic){
+      carUI(l.carStatusListen);
+      await sleep(250); if(!alive()) return;
+      const r = await listen(S.pause * 1000); if(!alive()) return;
+      if(r.alts && r.alts.length) verdict = evaluate(r.alts, itemTargets(item)).verdict;
+    } else {
+      carUI(l.carStatusWait);
+      await sleep(S.pause * 1000); if(!alive()) return;
+    }
+
+    carUI(l.carStatusSay, null, ko);
+    if(teach){
+      if(verdict === 'ok'){ await speakNative(l.cOk); }
+      else if(verdict){
+        await speakNative(l.cAgain); if(!alive()) return;
+        await speakKo(ko, true); if(!alive()) return;
+        carUI(SR && S.mic ? l.carStatusListen : l.carStatusWait);
+        if(SR && S.mic){ const r2 = await listen(S.pause * 1000); if(r2.alts && r2.alts.length) verdict = evaluate(r2.alts, itemTargets(item)).verdict; }
+        else await sleep(S.pause * 1000);
+      }
+    } else {
+      await speakNative(verdict === 'ok' ? l.cOk : verdict === 'near' ? l.cNear : l.cBad); if(!alive()) return;
+      await speakKo(ko, false); if(!alive()) return;
+      await sleep(350);
+      await speakKo(ko, true); if(!alive()) return;
+      if(verdict !== 'ok'){
+        await speakNative(l.cRepeat); if(!alive()) return;
+        carUI(l.carStatusWait);
+        await sleep(Math.max(3000, S.pause * 700)); if(!alive()) return;
+      }
+    }
+    // Without the mic there is no grade: the item counts as practised, weak words stay weak.
+    if(verdict) gradeItem(item, verdict);
+    else if(item.kind === 'step') (item.step.w || []).forEach(d => S.seen[d] = 1);
+    save();
+    CAR.item = null;
+    await sleep(700);
+  }
+}
+function carToggle(){
+  if(CAR.running){
+    CAR.running = false; CAR.token++; stopSpeech(); stopListening(); wakeOff();
+    carUI(t().carStatusPaused);
+  } else {
+    if(!SES) startSession(S.unit || 'K1');
+    CAR.running = true; carUI();
+    // first sound must start inside this tap (iOS)
+    try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch(e){}
+    carRun();
+  }
+}
+function carSkip(){
+  CAR.token++; stopSpeech(); stopListening();
+  CAR.item = null;
+  if(CAR.running) carRun(); else carUI('', '', '');
+}
+
+/* ─────────────────────────── Controls, units, vocab ─────────────────────────── */
+function chooseUnit(id, fromStart){
+  if(id === 'R' && !S.missed.length && !reviewPool().length){ $('stage').innerHTML = '<p>' + t().emptyReview + '</p>'; return; }
+  CAR.running = false; CAR.token++; CAR.item = null; stopSpeech(); stopListening(); wakeOff();
+  startSession(id, fromStart);
+  renderUnits();
+  if(S.mode === 'car'){ carUI('', unitLabel(id), ''); }
+  else advance();
+}
+function unitLabel(id){
+  if(id === 'R') return t().review;
+  const u = unitById(id); return u ? (LANG === 'en' ? u.en : u.ro) : '';
+}
+function renderUnits(){
+  const box = $('units');
+  const chips = DATA.units.map((u, i) =>
+    '<button type="button" class="mode-btn' + (SES && SES.unitId === u.id ? ' active' : '') + '" data-u="' + u.id + '" title="' + esc(LANG === 'en' ? u.en : u.ro) + '">' +
+      (i + 1) + '. ' + esc((LANG === 'en' ? u.en : u.ro).split(':')[0]) + (S.done[u.id] ? '<span class="done">✓</span>' : '') +
+    '</button>').join('');
+  box.innerHTML = chips + '<button type="button" class="mode-btn' + (SES && SES.unitId === 'R' ? ' active' : '') + '" data-u="R">' + t().review + (S.missed.length ? ' (' + S.missed.length + ')' : '') + '</button>';
+  box.querySelectorAll('[data-u]').forEach(b => b.onclick = () => chooseUnit(b.dataset.u, false));
+}
+let VF = 'all';
+function renderVocab(){
+  const l = t();
+  let list = DATA.vocab.slice();
+  if(VF === 'weak') list = list.filter(v => weakOf(v.d) >= 2);
+  if(VF === 'new') list = list.filter(v => !INITIAL_KNOWN.includes(v.d) && isSeen(v.d));
+  if(VF === 'all') list = list.filter(v => isSeen(v.d) || v.hard);
+  list.sort((a, b) => weakOf(b.d) - weakOf(a.d));
+  $('vocabBody').innerHTML = list.length ? list.map((v, i) => {
+    const w = weakOf(v.d) >= 2, isNew = !INITIAL_KNOWN.includes(v.d);
+    return '<tr class="' + (w ? 'weak' : '') + '">' +
+      '<td class="k">' + esc(v.d) + (isNew ? ' <span class="kt-badge-nou">NOU</span>' : '') + '</td>' +
+      '<td>' + esc(LANG === 'en' ? v.en : v.ro) + (w ? '<span class="kt-weak">' + l.weak + '</span>' : '') + '</td>' +
+      '<td class="k hide-sm">' + esc(v.f) + '</td>' +
+      '<td class="p">' + esc(v.pr) + '</td>' +
+      '<td><button type="button" class="audio-btn" data-say="' + esc(v.f) + '">🔊</button></td>' +
+    '</tr>';
+  }).join('') : '<tr><td colspan="5">' + l.none + '</td></tr>';
+  $('vocabBody').querySelectorAll('[data-say]').forEach(b => b.onclick = () => speakKo(b.dataset.say, false));
+  ['vfAll','vfWeak','vfNew'].forEach(id => $(id).classList.toggle('active', $(id).dataset.vf === VF));
+}
+function setMode(m){
+  S.mode = m; save();
+  $('modeScreen').classList.toggle('active', m === 'screen');
+  $('modeCar').classList.toggle('active', m === 'car');
+  $('screenCard').classList.toggle('kt-hidden', m !== 'screen');
+  $('carCard').classList.toggle('kt-hidden', m !== 'car');
+  if(m === 'screen'){
+    CAR.running = false; CAR.token++; stopSpeech(); stopListening(); wakeOff();
+    if(CAR.item){ ITEM = CAR.item; CAR.item = null; revealed = false; micVerdict = null; lastHeardHtml = ''; }
+    if(!SES) startSession(S.unit || 'K1');
+    if(!ITEM) advance(); else renderStage();
+  } else {
+    stopListening();
+    if(ITEM){ CAR.item = ITEM; ITEM = null; }
+    if(!SES) startSession(S.unit || 'K1');
+    carUI('', CAR.item ? itemSpokenPrompt(CAR.item) : unitLabel(SES.unitId), '');
+  }
+}
+function applyLang(){
+  const l = t();
+  document.documentElement.lang = LANG;
+  $('pageTitle').textContent = l.title; $('pageSubtitle').textContent = l.sub;
+  $('modeLabel').textContent = l.mode; $('modeScreen').textContent = l.screen; $('modeCar').textContent = l.car;
+  $('unitLabel').textContent = l.unit; $('pauseLabel').textContent = l.pause;
+  $('micLabel').textContent = SR ? l.mic : l.mic + ' ' + l.micNo;
+  $('carTip').textContent = l.carTip;
+  $('vocabTitle').textContent = l.vocab; $('vfAll').textContent = l.vAll; $('vfWeak').textContent = l.vWeak; $('vfNew').textContent = l.vNew;
+  $('thDict').textContent = l.thDict; $('thRo').textContent = l.thRo; $('thForm').textContent = l.thForm; $('thPr').textContent = l.thPr;
+  $('legendTitle').textContent = l.legend;
+  if(DATA) $('legendText').textContent = DATA.legend[LANG] || DATA.legend.ro;
+  if(DATA){ renderUnits(); renderVocab(); if(S.mode === 'screen') renderStage(); else carUI(); }
+}
+
+/* ─────────────────────────── Boot ─────────────────────────── */
+$('pauseSel').value = String(S.pause);
+$('pauseSel').onchange = () => { S.pause = +$('pauseSel').value; save(); };
+$('micChk').checked = !!SR && S.mic;
+$('micChk').disabled = !SR;
+$('micChk').onchange = () => { S.mic = $('micChk').checked; save(); if(S.mode === 'screen') renderStage(); };
+$('modeScreen').onclick = () => setMode('screen');
+$('modeCar').onclick = () => setMode('car');
+$('carPlay').onclick = carToggle;
+$('carNext').onclick = carSkip;
+['vfAll','vfWeak','vfNew'].forEach(id => $(id).onclick = () => { VF = $(id).dataset.vf; renderVocab(); });
+
+if(window.RKLang) RKLang.init(lang => { LANG = lang === 'en' ? 'en' : 'ro'; applyLang(); });
+if('speechSynthesis' in window) speechSynthesis.getVoices();
+
+fetch('./data/kaito-lessons.json').then(r => r.json()).then(d => {
+  DATA = d;
+  d.vocab.forEach(v => VOCAB[v.d] = v);
+  d.units.forEach(u => u.steps.forEach(s => { STEP_BY_KO[s.ko] = s; }));
+  const q = new URLSearchParams(location.search);
+  const u = q.get('unit');
+  startSession(u && (u === 'R' || unitById(u)) ? u : (S.unit && (S.unit === 'R' ? S.missed.length : unitById(S.unit)) ? S.unit : 'K1'));
+  applyLang();
+  setMode(q.get('mode') === 'car' ? 'car' : S.mode);
+}).catch(() => {
+  $('stage').innerHTML = '<p>⚠️ data/kaito-lessons.json</p>';
+});
+
+})();
+</script>
+<script src="./js/core/register-sw.js"></script>
+</body>
+</html>
