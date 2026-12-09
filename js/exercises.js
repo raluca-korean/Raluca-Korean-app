@@ -9,6 +9,17 @@ const helperEl = document.getElementById("helper");
 const badgeEl = document.getElementById("badge");
 const answersEl = document.getElementById("answers");
 const feedbackEl = document.getElementById("feedback");
+const numHintEl = document.getElementById("numHint");
+function clearNumHint(){
+  if(!numHintEl) return;
+  numHintEl.style.display = "none";
+  numHintEl.textContent = "";
+}
+function showNumHint(item){
+  if(!numHintEl || !item || !item.numHint) { clearNumHint(); return; }
+  numHintEl.textContent = "💡 " + (item.numHint[currentLang] || item.numHint.ro || item.numHint.en);
+  numHintEl.style.display = "";
+}
 const checkBtn = document.getElementById("check");
 const nextBtn = document.getElementById("next");
 
@@ -724,7 +735,7 @@ function shuffle(array){
 async function loadExercises(){
   questionEl.innerHTML = `<div class="rk-spinner">${currentLang==="ro"?"Se încarcă exercițiile…":"Loading exercises…"}</div>`;
   answersEl.innerHTML = "";
-  feedbackEl.textContent = "";
+  feedbackEl.textContent = ""; clearNumHint();
 
   try {
     const response = await fetch("./data/exercises.json");
@@ -765,7 +776,7 @@ async function loadExercises(){
       '</div>';
     helperEl.textContent = "";
     answersEl.innerHTML = "";
-    feedbackEl.textContent = "";
+    feedbackEl.textContent = ""; clearNumHint();
     var rb = document.getElementById("_retryLoad");
     if (rb) rb.addEventListener("click", loadExercises);
   }
@@ -1012,7 +1023,7 @@ function render(){
   hintUsed = false;
   timerStart();
   document.getElementById("answers").classList.remove("done");
-  feedbackEl.textContent = "";
+  feedbackEl.textContent = ""; clearNumHint();
   answersEl.innerHTML = "";
   answersEl.style.display = "";
   document.getElementById("puzzleUI").style.display = "none";
@@ -1181,7 +1192,7 @@ function renderLessonMasteredState(){
   questionEl.textContent = t("lessonMastered");
   helperEl.textContent = "";
   badgeEl.innerHTML = "";
-  feedbackEl.textContent = "";
+  feedbackEl.textContent = ""; clearNumHint();
   document.getElementById("puzzleUI").style.display = "none";
   answersEl.style.display = "";
   answersEl.innerHTML = "";
@@ -1300,6 +1311,7 @@ function checkCurrentAnswer(){
         ? t("correctAnswer")
         : `${t("wrongAnswer")} — ${item.correct.join(sep)}`;
     }
+    showNumHint(item);
     total++;
     if(effectiveRight){ correct++; streak++; if(streak >= 2) showHeartFx(); if(!isWrongMode) markLessonDone(item.lessonId); }
     else { streak = 0; if(!isWrongMode && !type.startsWith('drill-')) trackWrong(item, puzzleLine.join(sep), item.correct.join(sep)); }
@@ -1341,6 +1353,7 @@ function checkCurrentAnswer(){
   feedbackEl.textContent = isCorrect
     ? t("correctAnswer")
     : `${t("wrongAnswer")} — ${correctAnswer}`;
+  showNumHint(item);
 
   total++;
 
