@@ -2860,6 +2860,19 @@
     return out;
   }
 
+  var NUM_HINT_COUNTERS = ['명','개','잔','권','마리','장','대','송이','그릇','번','병','살','시간','시','주일','달','년','채','그루','겹','사람','가지','켤레','벌','조각','알','봉지'];
+  var NUM_HINT_RE = new RegExp('(?:^|[^가-힣])(한|두|세|네) (?:' + NUM_HINT_COUNTERS.join('|') + ')(?![가-힣])');
+  var NUM_HINT_TIP = {
+    '한': { ro:'한 înseamnă „unu”, diferit de prefixul 한- din 한국 (Coreea) sau 한글 (Hangul).', en:'Here 한 means "one", different from the 한- prefix in 한국 (Korea) or 한글 (Hangul).' },
+    '두': { ro:'두 înseamnă „doi”, diferit de verbul 두다 (a pune/a lăsa).', en:'Here 두 means "two", different from the verb 두다 (to put/leave).' },
+    '세': { ro:'세 înseamnă „trei”; e diferit de 세 folosit ca marcaj formal de vârstă (ex. 25세).', en:'Here 세 means "three"; it\'s different from the formal age-counter 세 (e.g. 25세).' },
+    '네': { ro:'네 înseamnă „patru” (clasificator), nu „da” sau „al tău”.', en:'Here 네 means "four" (a counter), not "yes" or "your".' }
+  };
+  function detectNumHint(korean){
+    var m = NUM_HINT_RE.exec(korean || '');
+    return m ? NUM_HINT_TIP[m[1]] : null;
+  }
+
   function renderPreview(){
     var built = buildFullOutput();
     var korean = built.korean || '';
@@ -2900,6 +2913,17 @@
         warnEl.textContent = msg;
       } else {
         warnEl.hidden = true;
+      }
+    }
+
+    var numHintEl = document.getElementById('numHintBox');
+    if(numHintEl){
+      var numHint = detectNumHint(korean);
+      if(numHint){
+        numHintEl.hidden = false;
+        numHintEl.textContent = '💡 ' + (state.lang === 'en' ? numHint.en : numHint.ro);
+      } else {
+        numHintEl.hidden = true;
       }
     }
 
