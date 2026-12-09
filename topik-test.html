@@ -69,6 +69,7 @@
 .tt-sbar{height:10px;border-radius:9px;background:rgba(127,127,127,.2);overflow:hidden}
 .tt-sbar i{display:block;height:100%;background:linear-gradient(90deg,#6C5CE7,#E96A9A)}
 .tt-review-item{padding:10px 0;border-bottom:1px solid var(--rk-stroke,rgba(255,255,255,.1));font-size:14px;line-height:1.5}
+.tt-num-hint{margin-top:6px;padding:7px 10px;border-radius:10px;background:rgba(244,201,93,.14);border:1px solid rgba(244,201,93,.4);font-size:12.5px;line-height:1.45;font-weight:500}
 .tt-review-item .ko{font-family:'Noto Sans KR',sans-serif}
 .tt-ok{color:#55A878;font-weight:800}.tt-bad{color:#E5534B;font-weight:800}
 .tt-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
@@ -254,7 +255,8 @@
     return DATA.listening.filter(function (x) { return levels.indexOf(x.topik) !== -1; }).map(function (x) {
       return { kind: 'listen', topik: x.topik, ko: x.ko, q: x.question[LANG] || x.question.ro,
                options: x.options.map(function (o) { return o[LANG] || o.ro; }), correct: x.correct, plays: 0,
-               tr: x.translation && (x.translation[LANG] || x.translation.ro) };
+               tr: x.translation && (x.translation[LANG] || x.translation.ro),
+               numHint: x.hint && (x.hint[LANG] || x.hint.ro) };
     });
   }
   function readPool(levels) {
@@ -275,7 +277,9 @@
             .filter(function (o, k, arr) { return o !== right && arr.indexOf(o) === k; }).slice(0, 3);
           if (others.length < 3) return;
           var opts = shuffle([right].concat(others));
-          out.push({ kind: 'passage', topik: txt.topik, passage: passage, mark: i, q: t('marked'), options: opts, correct: opts.indexOf(right) });
+          var sNumHint = txt.sentences[i].numHint;
+          out.push({ kind: 'passage', topik: txt.topik, passage: passage, mark: i, q: t('marked'), options: opts, correct: opts.indexOf(right),
+                     numHint: sNumHint && (sNumHint[LANG] || sNumHint.ro) });
         });
       }
     });
@@ -284,14 +288,16 @@
       if (levels.indexOf(x.topik) === -1) return;
       var opts = x.answers[LANG] || x.answers.ro, right = x.correct[LANG] || x.correct.ro;
       if (!opts || opts.indexOf(right) === -1 || opts.length < 3) return;
-      out.push({ kind: 'sentence', topik: x.topik, passage: [x.q], mark: -1, q: t('meaning'), options: opts.slice(), correct: opts.indexOf(right) });
+      out.push({ kind: 'sentence', topik: x.topik, passage: [x.q], mark: -1, q: t('meaning'), options: opts.slice(), correct: opts.indexOf(right),
+                 numHint: x.numHint && (x.numHint[LANG] || x.numHint.ro) });
     });
     (ex.particle || []).forEach(function (x) {
       if (levels.indexOf(x.topik) === -1 || !x.template || x.template.indexOf('___') === -1) return;
       var opts = x.options.slice();
       if (opts.indexOf(x.correct) === -1) return;
       out.push({ kind: 'blank', topik: x.topik, passage: [x.template.replace('___', '( _____ )')], mark: -1, q: t('blank'),
-                 options: opts, correct: opts.indexOf(x.correct), koOpts: true });
+                 options: opts, correct: opts.indexOf(x.correct), koOpts: true,
+                 numHint: x.numHint && (x.numHint[LANG] || x.numHint.ro) });
     });
     return out;
   }
@@ -542,7 +548,8 @@
                  : '<span class="ko">' + (window.RKIntonation ? RKIntonation.mark(q.mark >= 0 ? q.passage[q.mark] : q.passage.join(' ')) : esc(q.mark >= 0 ? q.passage[q.mark] : q.passage.join(' '))) + '</span>';
         return '<div class="tt-review-item">' + head + '<br><b>' + esc(q.q) + '</b><br>' +
           '<span class="tt-bad">' + esc(t('yours')) + '</span> ' + esc(w.a === null ? t('none') : q.options[w.a]) + '<br>' +
-          '<span class="tt-ok">' + esc(t('right')) + '</span> ' + esc(q.options[q.correct]) + '</div>';
+          '<span class="tt-ok">' + esc(t('right')) + '</span> ' + esc(q.options[q.correct]) +
+          (q.numHint ? '<div class="tt-num-hint">💡 ' + esc(q.numHint) + '</div>' : '') + '</div>';
       }).join('') : '<p class="tt-muted">' + esc(t('noErr')) + '</p>');
     show('phResult');
   }
