@@ -477,6 +477,7 @@
         '<div class="rf-line-bubble">',
           '<div class="rf-line-ko">', (window.RKIntonation ? RKIntonation.mark(l.ko) : l.ko), '</div>',
           '<div class="rf-line-trans">', l[lang], '</div>',
+          (l.hint ? '<div class="rf-line-hint">💡 ' + l.hint[lang] + '</div>' : ''),
         '</div>',
         '<button class="rf-line-tts" data-ko="', l.ko.replace(/"/g, '&quot;'), '">🔊</button>',
       '</div>',
