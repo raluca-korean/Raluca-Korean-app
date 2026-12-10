@@ -177,6 +177,7 @@ body.dark-mode .kt-table td.p{color:#A99CFF}
 <script src="./js/core/lang-picker.js"></script>
 <script src="./js/core/audio.js"></script>
 <script src="./js/core/gamification.js"></script>
+<script src="./js/core/streak.js"></script>
 <script>
 (function(){
 'use strict';
@@ -353,6 +354,7 @@ function nextItem(){
   return null;
 }
 function gradeItem(item, grade){
+  if(window.RKStreak) RKStreak.touch();
   SES.stats[grade]++;
   if(item.kind === 'word'){
     bumpWords([item.v.d], grade);
@@ -717,7 +719,10 @@ async function carRun(){
     }
     // Without the mic there is no grade: the item counts as practised, weak words stay weak.
     if(verdict) gradeItem(item, verdict);
-    else if(item.kind === 'step') (item.step.w || []).forEach(d => S.seen[d] = 1);
+    else {
+      if(item.kind === 'step') (item.step.w || []).forEach(d => S.seen[d] = 1);
+      if(window.RKStreak) RKStreak.touch();
+    }
     save();
     CAR.item = null;
     await sleep(700);
