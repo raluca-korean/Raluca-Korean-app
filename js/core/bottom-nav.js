@@ -40,15 +40,21 @@ window.RKNav = (function () {
       '.rk-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:space-around;' +
       'background:var(--forest,#6C5CE7);border-top:none;' +
       'padding:8px 4px calc(8px + env(safe-area-inset-bottom))}' +
-      '.rk-nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;' +
-      'color:rgba(255,255,255,.65);font-size:10px;font-weight:700;padding:4px 10px;border-radius:10px}' +
-      '.rk-nav-item.active{color:var(--gold,#F4C95D)}' +
+      '.rk-nav-item{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;' +
+      'color:rgba(255,255,255,.65);font-size:10px;font-weight:700;padding:6px 12px;border-radius:12px;' +
+      'transition:color .2s ease,background .2s ease,transform .15s cubic-bezier(.34,1.56,.64,1)}' +
+      '.rk-nav-item:active{transform:scale(.9)}' +
+      '.rk-nav-item.active{color:var(--gold,#F4C95D);background:rgba(255,255,255,.14)}' +
       '.rk-nav-icon{width:22px;height:22px;transition:transform .3s ease}' +
       '.rk-nav-icon svg{width:100%;height:100%;display:block}' +
-      /* Student mode: playful pop on the active icon. Adult mode stays calm/static —
-         same brand colors either way, only the animation intensity differs. */
-      'body.audience-student .rk-nav-item.active .rk-nav-icon{animation:rk-nav-pop .4s ease}' +
+      /* Every tab gets a one-shot settle-in pop when it becomes active (page
+         load or a fresh RKNav.init call). Student mode plays it a touch
+         bigger/bouncier; adult mode stays the same animation, just calmer. */
+      '.rk-nav-item.active .rk-nav-icon{animation:rk-nav-pop .4s ease}' +
       '@keyframes rk-nav-pop{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}' +
+      'body.audience-adult .rk-nav-item.active .rk-nav-icon{animation-name:rk-nav-pop-soft}' +
+      '@keyframes rk-nav-pop-soft{0%{transform:scale(1)}45%{transform:scale(1.1)}100%{transform:scale(1)}}' +
+      '@media (prefers-reduced-motion: reduce){.rk-nav-item.active .rk-nav-icon{animation:none}.rk-nav-item{transition:none}}' +
       /* Adult mode: same Seoul Bloom palette, pink dialed back to a quiet accent
          instead of a loud highlight (student keeps the full-saturation default). */
       'body.audience-adult{--pink:#D98BAA;--rk-pink:#D98BAA}' +

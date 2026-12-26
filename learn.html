@@ -47,20 +47,32 @@ body.dark-mode .rk-logo .ascent{stroke:#F3CB69}
 .item{
   display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;
   background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:0 3px 14px var(--shadow);
+  transition:transform .15s ease;
 }
+.item:hover{transform:translateY(-3px)}
+.item:active{transform:scale(.98)}
 .item-icon{font-size:26px;width:40px;text-align:center;flex-shrink:0}
 .item-body{flex:1;min-width:0}
 .item-title{font-size:15px;font-weight:800}
 .item-desc{font-size:12px;color:var(--text-mid);margin-top:2px}
 .item-bar-bg{height:5px;background:var(--bar-bg);border-radius:4px;overflow:hidden;margin-top:8px;max-width:160px}
-.item-bar{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--lavender),var(--pink))}
+.item-bar{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--lavender),var(--pink));position:relative;overflow:hidden}
+.item-bar::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);animation:barShimmer 2.4s ease-in-out infinite .6s}
+@keyframes barShimmer{0%{transform:translateX(-100%)}55%,100%{transform:translateX(100%)}}
+@media (prefers-reduced-motion: reduce){ .item-bar::after{animation:none} }
 .item-count{font-size:11px;color:var(--text-low);margin-top:6px;font-weight:700}
-.item-arrow{font-size:16px;color:var(--text-low);flex-shrink:0}
+.item-arrow{font-size:16px;color:var(--text-low);flex-shrink:0;transition:transform .15s ease}
+.item:hover .item-arrow{transform:translateX(3px)}
 .sec-title{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-low);margin:26px 4px 12px}
 .more{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:flex;align-items:center;gap:6px;padding:9px 13px;border-radius:999px;text-decoration:none;background:var(--card);border:1px solid var(--border);font-size:13px;font-weight:700;color:var(--text);box-shadow:0 2px 8px var(--shadow)}
-.chip:hover{border-color:var(--lavender)}
-.item-icon{width:48px;height:48px;border-radius:15px;background:var(--lavender-soft);display:flex;align-items:center;justify-content:center}
+.chip{display:flex;align-items:center;gap:6px;padding:9px 13px;border-radius:999px;text-decoration:none;background:var(--card);border:1px solid var(--border);font-size:13px;font-weight:700;color:var(--text);box-shadow:0 2px 8px var(--shadow);transition:transform .15s ease,border-color .15s ease}
+.chip:hover{border-color:var(--lavender);transform:translateY(-2px)}
+.chip:active{transform:scale(.95)}
+.item-icon{width:48px;height:48px;border-radius:15px;background:var(--lavender-soft);display:flex;align-items:center;justify-content:center;color:#fff}
+.ic-0{background:linear-gradient(150deg,#8E6CF0,#6C5CE7)}
+.ic-1{background:linear-gradient(150deg,#3FB8C9,#2F7FC1)}
+.ic-2{background:linear-gradient(150deg,#F17EAB,#D9548A)}
+.ic-3{background:linear-gradient(150deg,#F4A340,#E9692C)}
 
 </style>
 <link rel="stylesheet" href="./rk-buttons.css">
@@ -182,7 +194,7 @@ function render(){
       } else if(it.key === 'hanja' && hanjaTouched > 0){
         extra = '<div class="item-count">' + hanjaTouched + ' ' + (LANG === 'ro' ? 'caractere în progres' : 'characters in progress') + '</div>';
       }
-      var iconClass = 'item-icon rk-pop-in rk-d' + ((i % 10) + 1) + (needsWork ? ' rk-pulse-ring' : '');
+      var iconClass = 'item-icon ic-' + (i % 4) + ' rk-pop-in rk-d' + ((i % 10) + 1) + (needsWork ? ' rk-pulse-ring' : '');
       return '<a class="item" href="' + it.href + '">' +
         '<span class="' + iconClass + '">' + it.icon + '</span>' +
         '<span class="item-body">' +
