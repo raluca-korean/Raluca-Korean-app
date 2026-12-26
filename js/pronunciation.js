@@ -96,7 +96,11 @@ var I18N = {
     unavail:   'Recunoaștere vocală indisponibilă în browser',
     dailyTitle: 'Provocarea zilnică',
     dailySub:   'Nimerește peste 70% pentru un bonus de XP',
-    dailyBadge: '🎯 Azi'
+    dailyBadge: '🎯 Azi',
+    micDenied: 'Accesul la microfon e blocat pentru acest site. Pe iPhone: Setări → Safari → Microfon (sau Setări → numele aplicației din care ai deschis linkul) → permite accesul, apoi reîncarcă pagina. Pe Android: atinge ⓘ sau 🔒 lângă adresa site-ului → Permisiuni → Microfon → permite.',
+    micNoDevice: 'Nu am găsit niciun microfon pe acest dispozitiv.',
+    micInUse: 'Microfonul e folosit de altă aplicație chiar acum — închide-o și încearcă din nou.',
+    micUnsupported: 'Acest browser nu permite accesul la microfon aici. Deschide pagina direct în Safari sau Chrome (nu într-un browser dintr-o altă aplicație) și încearcă din nou.'
   },
   en: {
     title:     'Speaking',
@@ -114,7 +118,11 @@ var I18N = {
     unavail:   'Speech recognition not supported in this browser',
     dailyTitle: 'Daily Challenge',
     dailySub:   'Score 70%+ for a bonus XP',
-    dailyBadge: '🎯 Today'
+    dailyBadge: '🎯 Today',
+    micDenied: "Microphone access is blocked for this site. On iPhone: Settings → Safari → Microphone (or Settings → the app you opened this link from) → allow access, then reload the page. On Android: tap the ⓘ or 🔒 next to the site address → Permissions → Microphone → allow.",
+    micNoDevice: "No microphone was found on this device.",
+    micInUse: "The microphone is in use by another app right now — close it and try again.",
+    micUnsupported: "This browser won't allow microphone access here. Open the page directly in Safari or Chrome (not an in-app browser from another app) and try again."
   }
 };
 
@@ -295,6 +303,10 @@ function buildCard(s, onChecked) {
   /* Start recording */
   function startRec() {
     if (state.recording) { stopRec(); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      alert(t('micUnsupported'));
+      return;
+    }
     // Only preload the Whisper fallback (~75MB from a CDN) when the browser
     // has no native SpeechRecognition — most users (Chrome/Edge/Android)
     // never need it, and fetching it unconditionally here made every
@@ -344,8 +356,19 @@ function buildCard(s, onChecked) {
         if (state.recording && state.mr) state.mr.stop();
       }, 6000);
 
-    }).catch(function() {
-      alert(LANG === 'ro' ? 'Acces la microfon necesar' : 'Microphone access required');
+    }).catch(function(err) {
+      var name = err && err.name;
+      var msg;
+      if (name === 'NotFoundError' || name === 'OverconstrainedError') {
+        msg = t('micNoDevice');
+      } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+        msg = t('micInUse');
+      } else if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+        msg = t('micDenied');
+      } else {
+        msg = t('micUnsupported');
+      }
+      alert(msg);
     });
   }
 
