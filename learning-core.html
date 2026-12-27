@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raluca Korean — Learning Core (prototip)</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+<meta name="theme-color" content="#6C5CE7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./theme-anime.css">
+<script>
+  if (localStorage.getItem('RK_THEME') !== 'light') document.documentElement.classList.add('rk-dark-pre');
+</script>
+<style>
+html.rk-dark-pre{background:#101426}
+body{padding-bottom:60px}
+#pageControls{display:flex;justify-content:flex-end;gap:8px;padding:14px clamp(14px,4vw,32px) 0}
+.lc-wrap{max-width:640px;margin:0 auto;padding:0 16px 40px}
+
+.lc-banner{
+  background:rgba(255,186,30,.12);border:1.5px solid rgba(255,186,30,.35);color:#9a6b00;
+  border-radius:14px;padding:10px 14px;font-size:12px;font-weight:700;margin:14px 0;line-height:1.4;
+}
+body.dark-mode .lc-banner{background:rgba(255,205,86,.12);border-color:rgba(255,205,86,.3);color:#F3CB69}
+
+.lc-title{font-size:22px;font-weight:900;color:var(--rk-heading);margin-top:6px}
+.lc-sub{font-size:13px;color:var(--rk-muted);margin-top:4px}
+
+.lc-progress-row{display:flex;align-items:center;gap:10px;margin-top:16px}
+.lc-progress-bar-bg{flex:1;height:8px;border-radius:5px;background:var(--rk-border);overflow:hidden}
+.lc-progress-bar{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--rk-violet),var(--rk-pink));transition:width .5s ease}
+.lc-progress-num{font-size:12px;font-weight:800;color:var(--rk-muted);flex-shrink:0;white-space:nowrap}
+
+.lc-stage-lbl{
+  display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--rk-violet);margin-top:18px;
+}
+.lc-stage-lbl .n{background:var(--rk-violet);color:#fff;border-radius:999px;padding:2px 9px;font-size:11px}
+
+.lc-card{margin-top:10px;text-align:center;padding:28px 20px}
+
+.lc-char{font-family:'Noto Sans KR',sans-serif;font-size:72px;font-weight:900;line-height:1;color:var(--rk-heading)}
+.lc-char.sm{font-size:48px}
+.lc-rom{font-size:16px;color:var(--rk-muted);margin-top:6px;font-style:italic}
+.lc-note{font-size:14px;color:var(--rk-text);margin-top:16px;line-height:1.5;text-align:left;background:var(--rk-bg-flat);border-radius:12px;padding:14px 16px}
+
+.lc-sound-row{display:flex;justify-content:center;margin-top:16px}
+
+.lc-btn-row{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+
+.lc-mcq-q{font-size:15px;font-weight:700;color:var(--rk-heading);margin-top:4px}
+.lc-mcq-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.lc-opt{
+  font-family:inherit;padding:16px 10px;border-radius:14px;cursor:pointer;font-size:16px;font-weight:800;
+  background:var(--rk-card);border:2px solid var(--rk-stroke);border-bottom-width:4px;color:var(--rk-text);
+  transition:transform .1s ease,background .15s,border-color .15s;
+}
+.lc-opt .kr{font-family:'Noto Sans KR',sans-serif;font-size:28px;display:block}
+.lc-opt:active{transform:translateY(2px)}
+.lc-opt.right{background:rgba(85,168,120,.15);border-color:var(--rk-green);color:var(--rk-green-dk)}
+.lc-opt.wrong{background:rgba(217,92,92,.15);border-color:var(--rk-red);color:var(--rk-red-dk)}
+.lc-opt:disabled{cursor:default}
+body.dark-mode .lc-opt.right{color:#8FE0B4}
+body.dark-mode .lc-opt.wrong{color:#FFA8A8}
+
+.lc-fb{font-size:13px;font-weight:800;min-height:18px;margin-top:12px}
+.lc-fb.ok{color:var(--rk-green-dk)}
+.lc-fb.no{color:var(--rk-red-dk)}
+body.dark-mode .lc-fb.ok{color:#8FE0B4}
+body.dark-mode .lc-fb.no{color:#FFA8A8}
+
+.lc-streak{display:flex;justify-content:center;gap:6px;margin-top:14px}
+.lc-streak i{width:10px;height:10px;border-radius:50%;background:var(--rk-border);display:block}
+.lc-streak i.on{background:var(--rk-green)}
+
+.lc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;justify-content:center}
+.lc-chip{
+  font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;border:1.5px solid var(--rk-border);
+  color:var(--rk-muted);background:var(--rk-bg-flat);font-family:'Noto Sans KR',sans-serif;
+}
+.lc-chip.st-introduced{border-color:var(--rk-blue);color:var(--rk-blue-dk)}
+.lc-chip.st-learning{border-color:var(--rk-yellow);color:#8a6d00}
+.lc-chip.st-understood{border-color:var(--rk-green);color:var(--rk-green-dk)}
+.lc-chip.st-mastered{background:var(--rk-green);border-color:var(--rk-green);color:#fff}
+body.dark-mode .lc-chip.st-learning{color:#F3CB69}
+body.dark-mode .lc-chip.st-understood,body.dark-mode .lc-chip.st-mastered{color:#8FE0B4}
+body.dark-mode .lc-chip.st-mastered{color:#102015}
+
+.lc-table{width:100%;margin-top:14px;border-collapse:collapse;text-align:left}
+.lc-table td{padding:8px 4px;border-bottom:1px solid var(--rk-border);font-size:13px}
+.lc-table td.kr{font-family:'Noto Sans KR',sans-serif;font-size:17px;font-weight:700;white-space:nowrap}
+.lc-table td.rom{color:var(--rk-muted);font-style:italic;white-space:nowrap}
+.lc-table button{padding:6px 9px;font-size:13px}
+
+.lc-complete{padding:34px 20px}
+.lc-complete .big{font-size:46px}
+
+.lc-reset{display:block;text-align:center;margin-top:28px;font-size:12px;color:var(--rk-muted);text-decoration:underline;background:none;border:none;cursor:pointer;width:100%}
+</style>
+</head>
+<body class="theme-anime">
+
+<div id="pageControls"></div>
+
+<div class="lc-wrap">
+
+  <div class="lc-banner" id="protoBanner"></div>
+
+  <div class="lc-title" id="pgTitle"></div>
+  <div class="lc-sub" id="pgSub"></div>
+
+  <div class="lc-progress-row">
+    <div class="lc-progress-bar-bg"><div class="lc-progress-bar" id="progBar" style="width:0%"></div></div>
+    <div class="lc-progress-num" id="progNum"></div>
+  </div>
+
+  <div class="lc-stage-lbl"><span class="n" id="stageNum">1</span><span id="stageName"></span></div>
+
+  <div id="skipArea"></div>
+  <div id="stageArea"></div>
+
+  <button type="button" class="lc-reset" id="resetBtn"></button>
+</div>
+
+<script src="./js/core/storage.js"></script>
+<script src="./js/core/lang-picker.js"></script>
+<script src="./js/core/dark-mode.js"></script>
+<script src="./js/core/audio.js"></script>
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════════════════════════════════════
+   LEARNING CORE — prototip de pagină separată (vezi master-prompt-ul din
+   conversație). Pune în practică regula "zero necunoscute": fiecare
+   literă/cuvânt e predat explicit, exersat și verificat (3 răspunsuri
+   corecte la rând = stăpânit) înainte să apară ca presupus cunoscut
+   oriunde altundeva. Reutilizează datele reale ale aplicației:
+   - literele + exemplele de batchim sunt aceleași ca în js/hangul.js
+   - vocabularul e luat direct din data/vocab-korean.json (dicționarul
+     unic al aplicației), filtrat să conțină DOAR silabe deja învățate.
+   Nelegată încă din niciun hub — vezi banner-ul din pagină.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+var LANG = RKLang.get();
+var MASTERY_TARGET = 3;
+
+/* ── JAMO DATA (identic cu js/hangul.js) ──────────────────────────── */
+var CONS_BASIC = [
+  { char:"ㄱ", rom:"g/k",  speak:"가" },
+  { char:"ㄴ", rom:"n",    speak:"나" },
+  { char:"ㄷ", rom:"d/t",  speak:"다" },
+  { char:"ㄹ", rom:"r/l",  speak:"라" },
+  { char:"ㅁ", rom:"m",    speak:"마" },
+  { char:"ㅂ", rom:"b/p",  speak:"바" },
+  { char:"ㅅ", rom:"s",    speak:"사" },
+  { char:"ㅇ", rom:"–/ng", speak:"아" },
+  { char:"ㅈ", rom:"j",    speak:"자" },
+  { char:"ㅊ", rom:"ch",   speak:"차" },
+  { char:"ㅋ", rom:"k",    speak:"카" },
+  { char:"ㅌ", rom:"t",    speak:"타" },
+  { char:"ㅍ", rom:"p",    speak:"파" },
+  { char:"ㅎ", rom:"h",    speak:"하" }
+];
+var VOWELS_BASIC = [
+  { char:"ㅏ", rom:"a",   speak:"아" },
+  { char:"ㅑ", rom:"ya",  speak:"야" },
+  { char:"ㅓ", rom:"eo",  speak:"어" },
+  { char:"ㅕ", rom:"yeo", speak:"여" },
+  { char:"ㅗ", rom:"o",   speak:"오" },
+  { char:"ㅛ", rom:"yo",  speak:"요" },
+  { char:"ㅜ", rom:"u",   speak:"우" },
+  { char:"ㅠ", rom:"yu",  speak:"유" },
+  { char:"ㅡ", rom:"eu",  speak:"으" },
+  { char:"ㅣ", rom:"i",   speak:"이" }
+];
+
+var LETTER_NOTES = {
+  ro: {
+    "ㅇ": "Ca literă de ÎNCEPUT de silabă e mută (nu se pronunță) — doar umple locul, pentru că fiecare silabă coreeană trebuie să înceapă cu o consoană scrisă. Ca literă de FINAL de silabă, se pronunță „ng” (ca în „sânge”).",
+    "ㄹ": "Un sunet între „r” și „l” din română — vârful limbii atinge ușor cerul gurii, ca un „r” foarte scurt.",
+    "ㅡ": "Nu există în română — buzele rămân întinse, nerotunjite, ca la „i”, dar sunetul e „î/â”.",
+    "ㅓ": "Un „o” deschis, cu gura mai relaxată decât la „ㅗ” — undeva între „o” și „a”.",
+    "ㅗ": "Un „o” rotunjit, cu buzele împinse ușor înainte, ca în „ok”.",
+    "ㅜ": "Un „u” cu buzele rotunjite și împinse mult înainte, ca în „un deget”."
+  },
+  en: {
+    "ㅇ": "As the FIRST letter of a syllable it's silent — a placeholder, since every Korean syllable must start with a written consonant. As the LAST letter, it's pronounced „ng” (like in „song”).",
+    "ㄹ": "A sound between English „r” and „l” — the tongue tip taps the roof of the mouth, like a very short „r”.",
+    "ㅡ": "No English equivalent — lips stay spread, unrounded, like for „ee”, but the sound is more like „uh”.",
+    "ㅓ": "An open „aw” sound, mouth more relaxed than for „ㅗ” — somewhere between „o” and „u” in „cut”.",
+    "ㅗ": "A rounded „o”, lips pushed slightly forward, like in „go”.",
+    "ㅜ": "An „oo” sound, lips rounded and pushed well forward, like in „food”."
+  }
+};
+
+/* ── BATCHIM (identic cu js/hangul.js) ───────────────────────────── */
+var BATCHIM_ROWS = {
+  ro: [
+    { chars:"ㄱ ㄲ ㅋ", sound:"k", exs:[
+      {word:"국",   rom:"guk",    gloss:"supă"},
+      {word:"먹다", rom:"meok-da",gloss:"a mânca"},
+      {word:"부엌", rom:"bu-eok", gloss:"bucătărie"}
+    ]},
+    { chars:"ㄴ", sound:"n", exs:[
+      {word:"산",  rom:"san", gloss:"munte"},
+      {word:"눈",  rom:"nun", gloss:"ochi / zăpadă"},
+      {word:"돈",  rom:"don", gloss:"bani"}
+    ]},
+    { chars:"ㄷ ㅅ ㅆ ㅈ ㅊ ㅌ ㅎ", sound:"t", exs:[
+      {word:"곧",   rom:"got",    gloss:"în curând"},
+      {word:"옷",   rom:"ot",     gloss:"haine"},
+      {word:"있다", rom:"it-da",  gloss:"a exista"}
+    ]},
+    { chars:"ㄹ", sound:"l", exs:[
+      {word:"말",  rom:"mal", gloss:"cal / cuvânt"},
+      {word:"물",  rom:"mul", gloss:"apă"},
+      {word:"일",  rom:"il",  gloss:"muncă / zi"}
+    ]},
+    { chars:"ㅁ", sound:"m", exs:[
+      {word:"봄",  rom:"bom",    gloss:"primăvară"},
+      {word:"이름",rom:"i-reum", gloss:"nume"}
+    ]},
+    { chars:"ㅂ ㅍ", sound:"p", exs:[
+      {word:"밥",  rom:"bap", gloss:"orez"},
+      {word:"입",  rom:"ip",  gloss:"gură"}
+    ]},
+    { chars:"ㅇ", sound:"ng", exs:[
+      {word:"강",   rom:"gang",    gloss:"râu"},
+      {word:"사랑", rom:"sa-rang", gloss:"iubire"}
+    ]}
+  ],
+  en: [
+    { chars:"ㄱ ㄲ ㅋ", sound:"k", exs:[
+      {word:"국",   rom:"guk",    gloss:"soup"},
+      {word:"먹다", rom:"meok-da",gloss:"to eat"},
+      {word:"부엌", rom:"bu-eok", gloss:"kitchen"}
+    ]},
+    { chars:"ㄴ", sound:"n", exs:[
+      {word:"산",  rom:"san", gloss:"mountain"},
+      {word:"눈",  rom:"nun", gloss:"eye / snow"},
+      {word:"돈",  rom:"don", gloss:"money"}
+    ]},
+    { chars:"ㄷ ㅅ ㅆ ㅈ ㅊ ㅌ ㅎ", sound:"t", exs:[
+      {word:"곧",   rom:"got",    gloss:"soon"},
+      {word:"옷",   rom:"ot",     gloss:"clothes"},
+      {word:"있다", rom:"it-da",  gloss:"to exist"}
+    ]},
+    { chars:"ㄹ", sound:"l", exs:[
+      {word:"말",  rom:"mal", gloss:"horse / word"},
+      {word:"물",  rom:"mul", gloss:"water"},
+      {word:"일",  rom:"il",  gloss:"work / day"}
+    ]},
+    { chars:"ㅁ", sound:"m", exs:[
+      {word:"봄",  rom:"bom",    gloss:"spring"},
+      {word:"이름",rom:"i-reum", gloss:"name"}
+    ]},
+    { chars:"ㅂ ㅍ", sound:"p", exs:[
+      {word:"밥",  rom:"bap", gloss:"rice"},
+      {word:"입",  rom:"ip",  gloss:"mouth"}
+    ]},
+    { chars:"ㅇ", sound:"ng", exs:[
+      {word:"강",   rom:"gang",    gloss:"river"},
+      {word:"사랑", rom:"sa-rang", gloss:"love"}
+    ]}
+  ]
+};
+
+/* ── UNICODE HANGUL DECOMPOSITION (pt. filtrarea vocabularului) ──── */
+var JAMO_INITIALS = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ".split('');
+var JAMO_MEDIALS  = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ".split('');
+var JAMO_FINALS   = [''].concat("ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ".split(''));
+
+var BASIC_INITIALS = "ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ".split('');
+var BASIC_MEDIALS  = "ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ".split('');
+var BASIC_FINALS   = [''].concat("ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㄲㅆ".split(''));
+
+function decomposeChar(ch){
+  var code = ch.charCodeAt(0) - 0xAC00;
+  if(code < 0 || code > 11171) return null;
+  return {
+    ini: JAMO_INITIALS[Math.floor(code / (21*28))],
+    med: JAMO_MEDIALS[Math.floor((code % (21*28)) / 28)],
+    fin: JAMO_FINALS[code % 28]
+  };
+}
+
+/* word qualifies for the vocab stage once every syllable in it only uses
+   jamo already taught by the letters+batchim stages above */
+function wordUsesOnlyBasicJamo(word){
+  for(var i = 0; i < word.length; i++){
+    var d = decomposeChar(word[i]);
+    if(!d) return false; // space, hyphen, digit, latin letter...
+    if(BASIC_INITIALS.indexOf(d.ini) === -1) return false;
+    if(BASIC_MEDIALS.indexOf(d.med) === -1) return false;
+    if(BASIC_FINALS.indexOf(d.fin) === -1) return false;
+  }
+  return true;
+}
+
+/* ── I18N ─────────────────────────────────────────────────────────── */
+var UI = {
+  ro: {
+    banner: '🧪 Prototip „Learning Core” — pagină separată, nelegată încă din meniuri. Testează aici regula „zero necunoscute”: fiecare element e predat, exersat și verificat înainte să conteze ca știut.',
+    title: 'Learning Core',
+    sub: 'De la primul caracter Hangul, până la primul cuvânt adevărat din dicționarul aplicației.',
+    stageNames: [
+      'Vocale de bază',
+      'Consoane de bază (1)',
+      'Cum se formează o silabă',
+      'Consoane de bază (2)',
+      'Vocale compuse cu „y”',
+      'Finalul de silabă (batchim)',
+      'Primele cuvinte reale'
+    ],
+    gotIt: 'Am înțeles, exersez →',
+    whichSound: 'Ce sunet are acest caracter?',
+    whichChar: 'Care caracter are acest sunet?',
+    correct: '✅ Corect!',
+    wrong: 'Mai încearcă — răspunsul corect era mai sus.',
+    mastered: '🏆 Stăpânit! Trecem mai departe.',
+    syllableTitle: 'O consoană + vocale diferite = silabe diferite',
+    syllableBody: 'Ai învățat deja consoana ㄱ și 6 vocale. Combinate, formează 6 silabe diferite — exact așa se construiește orice cuvânt coreean, literă cu literă.',
+    whichSyllable: 'Care silabă se citește „%s”?',
+    batchimTitle: 'Regulă, nu literă nouă',
+    batchimBody: 'Cunoști deja toate aceste caractere ca început de silabă. La finalul silabei, mai multe caractere se citesc identic — sunetul se „netezește”.',
+    batchimQ: 'Ce sunet au aceste caractere la finalul silabei?',
+    vocabLoading: 'Se încarcă vocabularul din dicționarul aplicației…',
+    vocabQ: 'Ce înseamnă acest cuvânt?',
+    stageDone: 'Etapă încheiată!',
+    stageDoneSub: 'Treci la etapa următoare oricând te întorci.',
+    next: 'Continuă →',
+    allDoneTitle: '🎉 Ai parcurs tot ce am pregătit',
+    allDoneSub: 'Restul vocabularului e deja conectat — mai adăugăm etape pe măsură ce lucrăm la asta.',
+    reset: '↺ Resetează tot progresul acestui prototip',
+    confirmReset: 'Sigur ștergi tot progresul din Learning Core?',
+    skipHangul: 'Știu deja Hangul — sari direct la cuvinte →',
+    confirmSkipHangul: 'Sari peste tot alfabetul Hangul (vocale, consoane, finaluri de silabă) și treci direct la vocabular? Poți reveni oricând cu „Resetează tot progresul”.',
+    hangulSkipped: 'Ai sărit peste Hangul — ai început direct la vocabular.'
+  },
+  en: {
+    banner: '🧪 „Learning Core” prototype — a separate page, not linked from any menu yet. It tests the „zero unknowns” rule here: every item is taught, practiced and verified before it counts as known.',
+    title: 'Learning Core',
+    sub: 'From the very first Hangul character to the first real word from the app\'s own dictionary.',
+    stageNames: [
+      'Basic vowels',
+      'Basic consonants (1)',
+      'How a syllable is built',
+      'Basic consonants (2)',
+      '„Y” vowels',
+      'Syllable endings (batchim)',
+      'First real words'
+    ],
+    gotIt: 'Got it, let me practice →',
+    whichSound: 'What sound does this character have?',
+    whichChar: 'Which character has this sound?',
+    correct: '✅ Correct!',
+    wrong: 'Try again — the right answer is highlighted above.',
+    mastered: '🏆 Mastered! Moving on.',
+    syllableTitle: 'One consonant + different vowels = different syllables',
+    syllableBody: 'You already know the consonant ㄱ and 6 vowels. Combined, they form 6 different syllables — that\'s exactly how every Korean word is built, letter by letter.',
+    whichSyllable: 'Which syllable reads „%s”?',
+    batchimTitle: 'A rule, not a new letter',
+    batchimBody: 'You already know all of these characters as the start of a syllable. At the end of a syllable, several of them are pronounced the same way — the sound gets „smoothed out”.',
+    batchimQ: 'What sound do these characters have at the end of a syllable?',
+    vocabLoading: 'Loading vocabulary from the app\'s dictionary…',
+    vocabQ: 'What does this word mean?',
+    stageDone: 'Stage complete!',
+    stageDoneSub: 'Come back any time to continue with the next stage.',
+    next: 'Continue →',
+    allDoneTitle: '🎉 You\'ve gone through everything prepared so far',
+    allDoneSub: 'The rest of the vocabulary is already connected — more stages get added as this keeps being built.',
+    reset: '↺ Reset all progress in this prototype',
+    confirmReset: 'Really clear all Learning Core progress?',
+    skipHangul: 'I already know Hangul — skip straight to words →',
+    confirmSkipHangul: 'Skip the whole Hangul alphabet (vowels, consonants, syllable endings) and go straight to vocabulary? You can always come back with „Reset all progress”.',
+    hangulSkipped: 'You skipped Hangul — you started directly at vocabulary.'
+  }
+};
+function t(k){ return UI[LANG][k]; }
+
+/* ── PROGRESS STORE ───────────────────────────────────────────────── */
+var PROGRESS_KEY = 'RK_LEARNING_CORE';
+function loadProgress(){ return RKStorage.get(PROGRESS_KEY, { items:{} }); }
+function saveProgress(p){ RKStorage.set(PROGRESS_KEY, p); }
+var progress = loadProgress();
+
+function itemState(key){
+  var e = progress.items[key];
+  if(!e) return { attempts:0, streak:0, status:'new' };
+  var status = e.streak >= MASTERY_TARGET ? 'mastered'
+             : e.streak >= 1 ? 'understood'
+             : e.attempts > 0 ? 'learning'
+             : 'introduced';
+  return { attempts:e.attempts, streak:e.streak, status:status };
+}
+function markIntroduced(key){
+  if(!progress.items[key]) progress.items[key] = { attempts:0, streak:0 };
+  saveProgress(progress);
+}
+function recordAnswer(key, correct){
+  var e = progress.items[key] || { attempts:0, streak:0 };
+  e.attempts++;
+  e.streak = correct ? e.streak + 1 : 0;
+  progress.items[key] = e;
+  saveProgress(progress);
+  return itemState(key).status;
+}
+
+/* ── STAGE DEFINITIONS ────────────────────────────────────────────── */
+var VOWELS_A = VOWELS_BASIC.filter(function(v){ return "ㅏㅓㅗㅜㅡㅣ".indexOf(v.char) !== -1; });
+var VOWELS_B = VOWELS_BASIC.filter(function(v){ return "ㅑㅕㅛㅠ".indexOf(v.char) !== -1; });
+var CONS_A   = CONS_BASIC.filter(function(c){ return "ㄱㄴㄷㄹㅁㅂㅅㅇ".indexOf(c.char) !== -1; });
+var CONS_B   = CONS_BASIC.filter(function(c){ return "ㅈㅊㅋㅌㅍㅎ".indexOf(c.char) !== -1; });
+
+var SYLLABLE_DEMO = ["가","거","고","구","그","기"]; // ㄱ + the 6 VOWELS_A, in the same order
+
+var vocabPool = null;   // filled lazily from data/vocab-korean.json
+var vocabLoadStarted = false;
+
+var STAGES = [
+  { kind:'letters', items: VOWELS_A },
+  { kind:'letters', items: CONS_A },
+  { kind:'syllable-demo', items: [{ key:'syl-demo-1' }] },
+  { kind:'letters', items: CONS_B },
+  { kind:'letters', items: VOWELS_B },
+  { kind:'batchim', items: BATCHIM_ROWS.ro.map(function(_, i){ return { key:'batchim-' + i, i:i }; }) },
+  { kind:'vocab', items: null } // populated once vocabPool loads
+];
+
+/* ── FINDING "WHERE WE ARE" (self-healing: no separate pointer) ───── */
+function findCurrent(){
+  for(var s = 0; s < STAGES.length; s++){
+    var stage = STAGES[s];
+    if(progress.hangulSkipped && stage.kind !== 'vocab') continue;
+    var items = stage.items;
+    if(stage.kind === 'vocab'){
+      if(!vocabPool) return { stageIdx:s, itemIdx:0, loading:true };
+      items = vocabPool;
+    }
+    for(var i = 0; i < items.length; i++){
+      var key = itemKey(stage, items[i]);
+      if(itemState(key).status !== 'mastered') return { stageIdx:s, itemIdx:i, item:items[i] };
+    }
+  }
+  return { done:true };
+}
+function itemKey(stage, item){
+  if(stage.kind === 'letters') return item.char;
+  if(stage.kind === 'vocab') return 'vocab-' + item.ko;
+  return item.key;
+}
+
+/* ── MCQ HELPERS ──────────────────────────────────────────────────── */
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+function pickDistractors(pool, excludeItem, field, n){
+  var others = pool.filter(function(p){ return p !== excludeItem; });
+  return shuffle(others).slice(0, n).map(function(p){ return p[field]; });
+}
+
+/* ── RENDERING ────────────────────────────────────────────────────── */
+var stageArea = document.getElementById('stageArea');
+
+function render(){
+  document.getElementById('resetBtn').textContent = t('reset');
+  document.getElementById('protoBanner').textContent = t('banner');
+  document.getElementById('pgTitle').textContent = t('title');
+  document.getElementById('pgSub').textContent = t('sub');
+
+  var pos = findCurrent();
+
+  if(pos.done){
+    document.getElementById('skipArea').innerHTML = '';
+    renderAllDone();
+    updateTopMeta(STAGES.length, STAGES.length);
+    return;
+  }
+
+  updateTopMeta(pos.stageIdx, STAGES.length);
+  document.getElementById('stageNum').textContent = (pos.stageIdx + 1);
+  document.getElementById('stageName').textContent = t('stageNames')[pos.stageIdx] || '';
+
+  var stage = STAGES[pos.stageIdx];
+
+  renderSkipLink(stage);
+
+  if(pos.loading){
+    stageArea.innerHTML = '<div class="card lc-card">' + t('vocabLoading') + '</div>';
+    loadVocabPool(render);
+    return;
+  }
+
+  if(stage.kind === 'letters')       renderLetter(stage, pos.item);
+  else if(stage.kind === 'syllable-demo') renderSyllableDemo(stage, pos.item);
+  else if(stage.kind === 'batchim')  renderBatchim(stage, pos.item);
+  else if(stage.kind === 'vocab')    renderVocab(stage, pos.item);
+}
+
+function renderSkipLink(stage){
+  var skipArea = document.getElementById('skipArea');
+  if(progress.hangulSkipped){
+    skipArea.innerHTML = stage.kind === 'vocab' ? '' :
+      '<div class="lc-banner" style="background:rgba(85,168,120,.12);border-color:rgba(85,168,120,.35);color:var(--rk-green-dk)">' + t('hangulSkipped') + '</div>';
+    return;
+  }
+  if(stage.kind === 'vocab'){ skipArea.innerHTML = ''; return; }
+  skipArea.innerHTML = '<button type="button" class="lc-reset" id="skipHangulBtn" style="margin-top:14px;margin-bottom:0">' + t('skipHangul') + '</button>';
+  document.getElementById('skipHangulBtn').onclick = function(){
+    if(!confirm(t('confirmSkipHangul'))) return;
+    progress.hangulSkipped = true;
+    saveProgress(progress);
+    render();
+  };
+}
+
+function updateTopMeta(stageIdx, totalStages){
+  // overall % = mastered items / total items seen so far across non-vocab
+  // stages, plus a token share for vocab (whose pool is effectively open-
+  // ended) so the bar still moves as real words get mastered. Skipped
+  // ("I already know Hangul") stages don't count against the bar at all.
+  var totalFixed = 0, masteredFixed = 0;
+  if(!progress.hangulSkipped){
+    for(var s = 0; s < STAGES.length - 1; s++){
+      STAGES[s].items.forEach(function(it){
+        totalFixed++;
+        if(itemState(itemKey(STAGES[s], it)).status === 'mastered') masteredFixed++;
+      });
+    }
+  }
+  var vocabMastered = 0;
+  if(vocabPool){
+    vocabPool.forEach(function(w){ if(itemState('vocab-' + w.ko).status === 'mastered') vocabMastered++; });
+  }
+  var pct = totalFixed ? Math.round((masteredFixed / totalFixed) * 85) : (progress.hangulSkipped ? 0 : 0);
+  if(vocabMastered > 0) pct = Math.min(100, pct + Math.min(progress.hangulSkipped ? 100 : 15, Math.round(vocabMastered / (progress.hangulSkipped ? 20 : 5))));
+  document.getElementById('progBar').style.width = pct + '%';
+  document.getElementById('progNum').textContent = (progress.hangulSkipped ? '' : masteredFixed + '/' + totalFixed + ' ') +
+    (vocabPool ? (progress.hangulSkipped ? vocabMastered + ' 📖' : '+ ' + vocabMastered + ' 📖') : '');
+}
+
+function chipsHtml(stage, items, currentKey){
+  return '<div class="lc-chips">' + items.map(function(it){
+    var key = itemKey(stage, it);
+    var st = itemState(key).status;
+    var label = stage.kind === 'letters' ? it.char : (it.ko || it.key);
+    return '<span class="lc-chip st-' + st + '">' + label + '</span>';
+  }).join('') + '</div>';
+}
+
+/* ── LETTERS STAGE ────────────────────────────────────────────────── */
+var letterPhaseCache = {}; // key -> 'teach' shown already this pageview
+
+function renderLetter(stage, item){
+  var key = item.char;
+  var st = itemState(key);
+  var html = '<div class="card lc-card">';
+
+  if(st.status === 'new'){
+    var note = (LETTER_NOTES[LANG] && LETTER_NOTES[LANG][item.char]) ||
+      (LANG === 'ro'
+        ? 'Se pronunță aproximativ ca „' + item.rom + '” din „' + item.speak + '”.'
+        : 'Pronounced roughly like „' + item.rom + '” in „' + item.speak + '”.');
+    html += '<div class="lc-char">' + item.char + '</div>';
+    html += '<div class="lc-rom">' + item.rom + ' · ' + item.speak + '</div>';
+    html += '<div class="lc-note">' + note + '</div>';
+    html += '<div class="lc-sound-row"><button type="button" class="btn btn-speak" id="lcSpeak">🔊 ' + item.speak + '</button></div>';
+    html += '<div class="lc-btn-row"><button type="button" class="btn btn-primary" id="lcGotIt">' + t('gotIt') + '</button></div>';
+    stageArea.innerHTML = html + '</div>' + chipsHtml(stage, stage.items, key);
+    document.getElementById('lcSpeak').onclick = function(){ AudioEngine.speak(item.speak); };
+    document.getElementById('lcGotIt').onclick = function(){ markIntroduced(key); render(); };
+    return;
+  }
+
+  // practice phase — alternate direction based on attempts parity
+  var askSound = st.attempts % 2 === 0;
+  var pool = VOWELS_BASIC.indexOf(item) !== -1 || "ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ".indexOf(item.char) !== -1 ? VOWELS_BASIC : CONS_BASIC;
+
+  html += askSound
+    ? '<div class="lc-char sm">' + item.char + '</div><div class="lc-mcq-q">' + t('whichSound') + '</div>'
+    : '<div class="lc-rom" style="font-size:22px">„' + item.rom + '”</div><div class="lc-mcq-q">' + t('whichChar') + '</div>';
+
+  var opts = shuffle([item].concat(pickDistractorItems(pool, item, 3)));
+  html += '<div class="lc-mcq-grid" id="lcOpts">' + opts.map(function(o, i){
+    return '<button type="button" class="lc-opt" data-i="' + i + '">' +
+      (askSound ? o.rom : '<span class="kr">' + o.char + '</span>') + '</button>';
+  }).join('') + '</div>';
+  html += '<div class="lc-fb" id="lcFb"></div>';
+  html += streakHtml(st.streak);
+  stageArea.innerHTML = html + '</div>' + chipsHtml(stage, stage.items, key);
+
+  wireOpts(opts, item, function(o){ return o === item; }, key, function(o){
+    return askSound ? o.rom : o.char;
+  });
+}
+
+function pickDistractorItems(pool, exclude, n){
+  return shuffle(pool.filter(function(p){ return p !== exclude; })).slice(0, n);
+}
+
+function streakHtml(streak){
+  var dots = '';
+  for(var i = 0; i < MASTERY_TARGET; i++) dots += '<i class="' + (i < streak ? 'on' : '') + '"></i>';
+  return '<div class="lc-streak">' + dots + '</div>';
+}
+
+function wireOpts(opts, correctItem, isCorrectFn, key, labelFn){
+  var buttons = document.querySelectorAll('#lcOpts .lc-opt');
+  var answered = false;
+  buttons.forEach(function(btn, i){
+    btn.onclick = function(){
+      if(answered) return;
+      answered = true;
+      var picked = opts[i];
+      var correct = isCorrectFn(picked);
+      buttons.forEach(function(b, j){
+        b.disabled = true;
+        if(isCorrectFn(opts[j])) b.classList.add('right');
+        else if(j === i) b.classList.add('wrong');
+      });
+      var status = recordAnswer(key, correct);
+      var fb = document.getElementById('lcFb');
+      fb.textContent = correct ? t('correct') : t('wrong');
+      fb.className = 'lc-fb ' + (correct ? 'ok' : 'no');
+      if(correct) AudioEngine.speak(typeof correctItem.speak === 'string' ? correctItem.speak : (correctItem.ko || ''));
+      setTimeout(function(){
+        if(status === 'mastered'){
+          flashMastered(function(){ render(); });
+        } else {
+          render();
+        }
+      }, correct ? 650 : 1400);
+    };
+  });
+}
+
+function flashMastered(cb){
+  stageArea.insertAdjacentHTML('afterbegin', '<div class="card lc-card" id="lcMasteredFlash"><div class="lc-char sm">🏆</div><div class="lc-note" style="text-align:center">' + t('mastered') + '</div></div>');
+  setTimeout(cb, 900);
+}
+
+/* ── SYLLABLE DEMO STAGE ──────────────────────────────────────────── */
+function renderSyllableDemo(stage, item){
+  var key = item.key;
+  var st = itemState(key);
+  var html = '<div class="card lc-card">';
+
+  if(st.status === 'new'){
+    html += '<div class="lc-note" style="text-align:center;font-weight:800;font-size:16px">' + t('syllableTitle') + '</div>';
+    html += '<div class="lc-note">' + t('syllableBody') + '</div>';
+    html += '<table class="lc-table">' + SYLLABLE_DEMO.map(function(syl, i){
+      return '<tr><td class="kr">' + syl + '</td><td class="rom">' + VOWELS_A[i].rom + '</td>' +
+        '<td><button type="button" class="btn btn-speak syl-speak" data-syl="' + syl + '">🔊</button></td></tr>';
+    }).join('') + '</table>';
+    html += '<div class="lc-btn-row"><button type="button" class="btn btn-primary" id="lcGotIt">' + t('gotIt') + '</button></div>';
+    stageArea.innerHTML = html + '</div>';
+    document.querySelectorAll('.syl-speak').forEach(function(b){
+      b.onclick = function(){ AudioEngine.speak(b.getAttribute('data-syl')); };
+    });
+    document.getElementById('lcGotIt').onclick = function(){ markIntroduced(key); render(); };
+    return;
+  }
+
+  var targetIdx = Math.floor(Math.random() * SYLLABLE_DEMO.length);
+  var targetRom = VOWELS_A[targetIdx].rom;
+  var opts = shuffle(SYLLABLE_DEMO.map(function(syl, i){ return { syl:syl, rom:VOWELS_A[i].rom }; }));
+
+  html += '<div class="lc-mcq-q">' + t('whichSyllable').replace('%s', targetRom) + '</div>';
+  html += '<div class="lc-mcq-grid" id="lcOpts">' + opts.map(function(o, i){
+    return '<button type="button" class="lc-opt" data-i="' + i + '"><span class="kr">' + o.syl + '</span></button>';
+  }).join('') + '</div>';
+  html += '<div class="lc-fb" id="lcFb"></div>' + streakHtml(st.streak);
+  stageArea.innerHTML = html + '</div>';
+
+  wireOpts(opts, { speak: SYLLABLE_DEMO[targetIdx] }, function(o){ return o.rom === targetRom; }, key, function(o){ return o.rom; });
+}
+
+/* ── BATCHIM STAGE ────────────────────────────────────────────────── */
+function renderBatchim(stage, item){
+  var key = item.key;
+  var group = BATCHIM_ROWS[LANG][item.i];
+  var st = itemState(key);
+  var html = '<div class="card lc-card" style="text-align:left">';
+
+  if(st.status === 'new'){
+    html += '<div class="lc-char sm" style="text-align:center">' + group.chars + '</div>';
+    html += '<div class="lc-note" style="text-align:center;font-weight:800">' + t('batchimTitle') + '</div>';
+    html += '<div class="lc-note">' + t('batchimBody') + '</div>';
+    html += '<table class="lc-table">' + group.exs.map(function(ex){
+      return '<tr><td class="kr">' + ex.word + '</td><td class="rom">' + ex.rom + '</td><td>' + ex.gloss + '</td>' +
+        '<td><button type="button" class="btn btn-speak batchim-speak" data-w="' + ex.word + '">🔊</button></td></tr>';
+    }).join('') + '</table>';
+    html += '<div class="lc-btn-row"><button type="button" class="btn btn-primary" id="lcGotIt">' + t('gotIt') + '</button></div>';
+    stageArea.innerHTML = html + '</div>';
+    document.querySelectorAll('.batchim-speak').forEach(function(b){
+      b.onclick = function(){ AudioEngine.speak(b.getAttribute('data-w')); };
+    });
+    document.getElementById('lcGotIt').onclick = function(){ markIntroduced(key); render(); };
+    return;
+  }
+
+  var allGroups = BATCHIM_ROWS[LANG];
+  var opts = shuffle([group].concat(shuffle(allGroups.filter(function(g){ return g !== group; })).slice(0, 3)));
+  html += '<div class="lc-char sm" style="text-align:center">' + group.chars + '</div>';
+  html += '<div class="lc-mcq-q" style="text-align:center">' + t('batchimQ') + '</div>';
+  html += '<div class="lc-mcq-grid" id="lcOpts">' + opts.map(function(o, i){
+    return '<button type="button" class="lc-opt" data-i="' + i + '">' + o.sound + '</button>';
+  }).join('') + '</div>';
+  html += '<div class="lc-fb" id="lcFb"></div>' + streakHtml(st.streak);
+  stageArea.innerHTML = html + '</div>';
+
+  wireOpts(opts, group, function(o){ return o === group; }, key, function(o){ return o.sound; });
+}
+
+/* ── VOCAB STAGE ──────────────────────────────────────────────────── */
+function loadVocabPool(cb){
+  if(vocabLoadStarted) return;
+  vocabLoadStarted = true;
+  fetch('./data/vocab-korean.json').then(function(r){ return r.json(); }).then(function(all){
+    vocabPool = all.filter(function(w){
+      return w.ko && w.ko.indexOf('-') === -1 && w.ko.indexOf(' ') === -1 &&
+        (!w.categories || w.categories.indexOf('grammar') === -1) &&
+        wordUsesOnlyBasicJamo(w.ko);
+    }).sort(function(a, b){
+      var ta = a.topik || 99, tb = b.topik || 99;
+      if(ta !== tb) return ta - tb;
+      return a.ko.length - b.ko.length;
+    });
+    STAGES[STAGES.length - 1].items = vocabPool;
+    cb();
+  }).catch(function(){
+    vocabPool = [];
+    STAGES[STAGES.length - 1].items = [];
+    cb();
+  });
+}
+
+function renderVocab(stage, item){
+  var key = 'vocab-' + item.ko;
+  var st = itemState(key);
+  var html = '<div class="card lc-card">';
+
+  if(st.status === 'new'){
+    html += '<div class="lc-char">' + item.ko + '</div>';
+    html += '<div class="lc-rom">' + (LANG === 'ro' ? item.ro : item.en) + '</div>';
+    html += '<div class="lc-sound-row"><button type="button" class="btn btn-speak" id="lcSpeak">🔊 ' + item.ko + '</button></div>';
+    html += '<div class="lc-btn-row"><button type="button" class="btn btn-primary" id="lcGotIt">' + t('gotIt') + '</button></div>';
+    stageArea.innerHTML = html + '</div>';
+    document.getElementById('lcSpeak').onclick = function(){ AudioEngine.speak(item.ko); };
+    document.getElementById('lcGotIt').onclick = function(){ markIntroduced(key); render(); };
+    return;
+  }
+
+  var field = LANG === 'ro' ? 'ro' : 'en';
+  var distractors = pickDistractors(vocabPool, item, field, 3);
+  var opts = shuffle([item[field]].concat(distractors));
+
+  html += '<div class="lc-char">' + item.ko + '</div>';
+  html += '<div class="lc-sound-row"><button type="button" class="btn btn-speak" id="lcSpeak2">🔊</button></div>';
+  html += '<div class="lc-mcq-q">' + t('vocabQ') + '</div>';
+  html += '<div class="lc-mcq-grid" id="lcOpts" style="grid-template-columns:1fr">' + opts.map(function(o, i){
+    return '<button type="button" class="lc-opt" data-i="' + i + '" style="font-size:14px">' + o + '</button>';
+  }).join('') + '</div>';
+  html += '<div class="lc-fb" id="lcFb"></div>' + streakHtml(st.streak);
+  stageArea.innerHTML = html + '</div>';
+  document.getElementById('lcSpeak2').onclick = function(){ AudioEngine.speak(item.ko); };
+
+  wireOpts(opts, item[field], function(o){ return o === item[field]; }, key, function(o){ return o; });
+}
+
+/* ── "ALL DONE" SCREEN ────────────────────────────────────────────── */
+function renderAllDone(){
+  stageArea.innerHTML =
+    '<div class="card lc-card lc-complete">' +
+      '<div class="big">🎉</div>' +
+      '<div class="lc-note" style="text-align:center;font-weight:800;font-size:16px;margin-top:10px">' + t('allDoneTitle') + '</div>' +
+      '<div class="lc-note" style="text-align:center">' + t('allDoneSub') + '</div>' +
+    '</div>';
+  document.getElementById('stageName').textContent = '';
+}
+
+/* ── RESET (testing aid) ──────────────────────────────────────────── */
+document.getElementById('resetBtn').onclick = function(){
+  if(!confirm(t('confirmReset'))) return;
+  progress = { items:{} };
+  saveProgress(progress);
+  render();
+};
+
+/* ── BOOT ─────────────────────────────────────────────────────────── */
+RKLang.init(function(lang){ LANG = lang; render(); });
+render();
+</script>
+<script src="./js/core/register-sw.js"></script>
+</body>
+</html>

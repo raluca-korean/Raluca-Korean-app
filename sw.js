@@ -1,4 +1,4 @@
-const CACHE = 'rk-v260';
+const CACHE = 'rk-v261';
 
 const STATIC = [
   './',
@@ -9,6 +9,7 @@ const STATIC = [
   './play.html',
   './review.html',
   './profile.html',
+  './learning-core.html',
   './map.html',
   './boss.html',
   './quick60.html',
