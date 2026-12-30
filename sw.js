@@ -1,4 +1,4 @@
-const CACHE = 'rk-v261';
+const CACHE = 'rk-v262';
 
 const STATIC = [
   './',
