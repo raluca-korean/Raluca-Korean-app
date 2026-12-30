@@ -705,6 +705,24 @@ function commonPrefixLen(a, b){
   return i;
 }
 
+function tokenCount(ko){
+  return ko.trim().split(/\s+/).filter(Boolean).length;
+}
+
+/* A phrase is only safe to teach if it's short enough to be a single
+   memorized fixed expression (<=2 words, like a real phrasebook greeting),
+   or if it's a known-base + new-piece combination whose base is ITSELF
+   safe (recursively) — never a longer, un-decomposed sentence whose words
+   were never actually taught. This is the "zero unknown vocabulary" rule
+   applied to real sentences, not just to individual Hangul jamo. */
+function isSafePhrase(item, memo){
+  if(memo.hasOwnProperty(item.idx)) return memo[item.idx];
+  memo[item.idx] = false; // guard against cycles while resolving
+  var safe = tokenCount(item.ko) <= 2 || (item.base && isSafePhrase(item.base, memo));
+  memo[item.idx] = safe;
+  return safe;
+}
+
 function buildPhrasePool(allItems){
   var pool = allItems.map(function(it, idx){
     return { ko: it.ko, ro: it.ro, en: it.en, idx: idx, nko: normPhrase(it.ko) };
@@ -733,7 +751,8 @@ function buildPhrasePool(allItems){
       b.addTran = addT.length >= 2 ? addT : null;
     }
   });
-  return pool;
+  var memo = {};
+  return pool.filter(function(it){ return isSafePhrase(it, memo); });
 }
 
 function loadPhrasePool(cb){
